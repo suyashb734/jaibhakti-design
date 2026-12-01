@@ -1965,3 +1965,7 @@ h1[tabindex="-1"]:focus {
 .date-rail.alert .date-pill.end{border-style:dashed}
 .support-small h2{font-size:13px}
 .support-small .text-link{font-size:12px;color:var(--muted);text-decoration:underline}
+
+/* header links on seva date page */
+.rail-links{display:flex;gap:14px}
+.rail-links a{font-size:12px}
