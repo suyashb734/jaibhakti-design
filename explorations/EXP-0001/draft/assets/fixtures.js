@@ -22,6 +22,11 @@
     items: "Shani Dev Tel Abhishek",
     temple: "Shri Shanaishwar Devasthan, Shingnapur (Maharashtra)",
   };
+  const KAAL = {
+    name: "Kaal Bhairav Jayanti Vishesh: AdiKaal Bhairav Sampoorn Parivar Suraksha Monthly Kalashtami Daan Seva",
+    items: "AdiKaal Bhairav Urad Dal Ka Bada Bhog and Kaala Til Daan Seva",
+    temple: "AdiKaal Bhairav Temple, Dashashwamedh Ghat, Varanasi",
+  };
   const NAME = RAHU.name;
   const TEMPLE = RAHU.temple;
   const plans = {
@@ -95,11 +100,31 @@
       gotra: "Vashishtha",
       cadence: "Weekly",
       schedule: "Every Friday",
-      completed: 3,
+      completed: 1,
       target: 7,
       unit: "weeks",
       status: "Cancelled",
       next: null,
+      charge: 101,
+      regular: 101,
+    },
+    N5: {
+      id: "N5",
+      ref: "JB-N1048",
+      name: KAAL.name,
+      temple: KAAL.temple,
+      items: KAAL.items,
+      beneficiary: "Vikram Mehta",
+      gotra: "Kaushik",
+      cadence: "Monthly",
+      schedule: "1st of every month",
+      completed: 1,
+      target: 7,
+      unit: "months",
+      status: "Active",
+      next: "2027-01-01",
+      registration: "Scheduled",
+      chargeDate: "2026-12-30",
       charge: 101,
       regular: 101,
     },
@@ -164,6 +189,70 @@
       offering: TRI.items,
       amount: 151,
       certificate: null,
+      videos: 0,
+    },
+    C6: {
+      id: "C6",
+      ref: "JB-S2046",
+      parent: "N5",
+      name: KAAL.name,
+      temple: KAAL.temple,
+      beneficiary: "Vikram Mehta",
+      gotra: "Kaushik",
+      date: "2026-12-01",
+      booked: "2026-11-30",
+      status: "Performed",
+      offering: KAAL.items,
+      amount: 101,
+      certificate: "Ready",
+      videos: 1,
+    },
+    U5: {
+      id: "U5",
+      ref: "JB-S2047",
+      parent: "N5",
+      name: KAAL.name,
+      temple: KAAL.temple,
+      beneficiary: "Vikram Mehta",
+      gotra: "Kaushik",
+      date: "2027-01-01",
+      booked: "2026-12-30",
+      status: "Scheduled",
+      offering: KAAL.items,
+      amount: 101,
+      certificate: "Preparing",
+      videos: 0,
+    },
+    U6: {
+      id: "U6",
+      ref: "JB-S2048",
+      parent: "N5",
+      name: KAAL.name,
+      temple: KAAL.temple,
+      beneficiary: "Vikram Mehta",
+      gotra: "Kaushik",
+      date: "2027-02-01",
+      booked: "2027-01-30",
+      status: "Scheduled",
+      offering: KAAL.items,
+      amount: 101,
+      certificate: "Preparing",
+      videos: 0,
+    },
+    U7: {
+      id: "U7",
+      ref: "JB-S2049",
+      parent: "N5",
+      name: KAAL.name,
+      temple: KAAL.temple,
+      beneficiary: "Vikram Mehta",
+      gotra: "Kaushik",
+      date: "2027-03-01",
+      booked: "2027-02-27",
+      status: "Scheduled",
+      offering: KAAL.items,
+      amount: 101,
+      certificate: "Preparing",
       videos: 0,
     },
     C1: {
@@ -414,7 +503,7 @@
     if (id === "retry-success")
       return [getOccurrence("retry-success"), ...historyItems("N3")];
     if (id === "N4")
-      return ["2026-10-30", "2026-10-23", "2026-10-16"].map((d, i) => ({
+      return ["2026-10-30"].map((d, i) => ({
         ...occurrences.C5,
         id: `A${i}`,
         ref: `JB-A${i + 2050}`,
@@ -426,8 +515,8 @@
         date: d,
         booked: d,
         offering: GAJ.items,
-        amount: i === 2 ? 51 : 101,
-        intro: i === 2,
+        amount: 51,
+        intro: true,
       }));
     if (id === "N3")
       return [
@@ -448,7 +537,7 @@
         })),
       ];
     return Object.values(occurrences)
-      .filter((o) => o.parent === (id === "N2" ? "N2" : "N1"))
+      .filter((o) => o.parent === (["N2", "N5"].includes(id) ? id : "N1"))
       .sort((a, b) => b.date.localeCompare(a.date));
   }
   function getOccurrence(id) {

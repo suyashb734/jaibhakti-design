@@ -102,6 +102,7 @@
   function beneficiary(p) {
     return `<div class="beneficiary"><strong>For ${esc(p.beneficiary)}</strong></div>`;
   }
+  const PLAN_TARGET = { N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4", N4: "occurrence/A0", N5: "occurrence/U5" };
   const daanItems = (p) => (p.items ? `<p class="offering">${esc(p.items)}</p>` : "");
   function progress(p) {
     // Never reaches 100%: 30% after the 1st seva, 40% after the 2nd, 50% after the 3rd, then slower and slower.
@@ -127,7 +128,7 @@
   function planCard(p) {
     const active = p.status === "Active";
     const nextLabel = p.next ? date(p.next) : "None registered";
-    return `<article class="card ${p.status === "Payment retrying" ? "soft" : ""}" data-plan="${esc(p.id)}"><div class="card-top"><div class="type-row">${badge(p.cadence, "brown")}${badge(p.schedule, "brown")}</div>${p.next ? `<div class="next-date"><span>Next seva</span><strong>${esc(nextLabel)}</strong></div>` : ""}</div>${identity(p)}${beneficiary(p)}<p class="booking-id">Booking Id: ${esc(p.ref)}</p>${progress(p)}${p.status === "Payment retrying" ? notice("Payment retrying", `The 9 November seva was discontinued. We will retry until ${esc(formatted(p.retryEnd))} for the next eligible seva.`, "red", "alert") : ""}${button(active || p.status === "Cancelled" ? "View Details" : p.status === "Payment retrying" ? "View Details" : "Restart Seva", ({ N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4" })[p.id] && (active || p.status === "Payment retrying") ? ({ N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4" })[p.id] : active || p.status === "Payment retrying" || p.status === "Cancelled" ? `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
+    return `<article class="card ${p.status === "Payment retrying" ? "soft" : ""}" data-plan="${esc(p.id)}"><div class="card-top"><div class="type-row">${badge(p.cadence, "brown")}${badge(p.schedule, "brown")}</div>${p.next ? `<div class="next-date"><span>Next seva</span><strong>${esc(nextLabel)}</strong></div>` : ""}</div>${identity(p)}${beneficiary(p)}<p class="booking-id">Booking Id: ${esc(p.ref)}</p>${progress(p)}${p.status === "Payment retrying" ? notice("Payment retrying", `The 9 November seva was discontinued. We will retry until ${esc(formatted(p.retryEnd))} for the next eligible seva.`, "red", "alert") : ""}${button(active || p.status === "Cancelled" ? "View Details" : p.status === "Payment retrying" ? "View Details" : "Restart Seva", PLAN_TARGET[p.id] && (active || p.status === "Payment retrying" || p.status === "Cancelled") ? PLAN_TARGET[p.id] : active || p.status === "Payment retrying" || p.status === "Cancelled" ? `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
   }
   function evidenceSummary(o) {
     return `<div class="asset-status"><div>Certificate<strong class="${o.certificate === "Ready" ? "ready" : ""}">${icon(o.certificate === "Ready" ? "check" : "clock")}${esc(o.certificate)}</strong></div><div>Seva videos<strong class="${o.videos ? "ready" : ""}">${icon(o.videos ? "check" : "clock")}${o.videos ? `${o.videos} ${o.videos === 1 ? "video" : "videos"} ready` : "Preparing"}</strong></div></div>`;
@@ -155,8 +156,8 @@
     );
     return `<a class="history-item" href="#occurrence/${esc(o.id)}" aria-label="${esc(date(o.date))}, ${esc(o.status)}, for ${esc(o.beneficiary)}"><span class="history-date"><strong>${Number(iso[2])}</strong>${mon}</span><span class="history-content"><strong>${esc(date(o.date))}</strong><span>For ${esc(o.beneficiary)} · ${esc(o.gotra)} gotra</span>${o.status === "Performed" ? `<span>Certificate ${o.certificate === "Ready" ? "ready" : "preparing"} · ${o.videos ? `${o.videos} videos` : "Videos preparing"}</span>` : o.status === "Discontinued" ? "<span>Payment unsuccessful</span>" : ""}</span>${badge(o.status, o.status === "Performed" ? "green" : o.status === "Discontinued" ? "red" : "")}${icon("arrow", "arrow")}</a>`;
   }
-  function support(ref) {
-    return `<section class="detail-section"><h2>Help and support</h2><div class="support-row">${button("WhatsApp Support", `support/${ref}`, "green", "chat")}${button("Customer Support", `support/${ref}`, "secondary", "phone")}</div><p class="support-caption">We’ll include reference ${esc(ref)} with your request.</p></section>`;
+  function support() {
+    return `<section class="detail-section support-small"><h2>Contact us</h2><a class="text-link" href="https://jaibhakti.com/customer-support" target="_blank" rel="noopener">Customer Support</a></section>`;
   }
   function dateRail(o) {
     if (!o.parent) return "";
@@ -164,7 +165,10 @@
     items = items.filter((i) => i.date !== o.date);
     items.push(o);
     items.sort((a, b) => a.date.localeCompare(b.date));
-    return `<div class="section-title" style="margin-top:0"><span class="micro muted">Seva dates</span><a href="#history/${esc(o.parent)}">View booking</a></div><nav class="date-rail" aria-label="Seva dates">${items.map((i) => `<a href="#occurrence/${esc(i.id)}" class="date-pill ${i.status === "Performed" ? "done" : i.status === "Discontinued" ? "failed" : ""}" ${i.date === o.date ? 'aria-current="date"' : ""} aria-label="${esc(date(i.date))}, ${esc(i.status)}${i.date === o.date ? ", selected" : ""}">${esc(shortDate(i.date))}<small>${icon(i.status === "Performed" ? "check" : i.status === "Discontinued" ? "close" : "calendar")}${i.status === "Performed" ? "Performed" : esc(i.status)}</small></a>`).join("")}</nav>`;
+    const pl = window.JBDesign.getPlan(o.parent),
+      alertRail = ["Cancelled", "Inactive", "Payment retrying"].includes(pl.status),
+      endPill = pl.status === "Cancelled" ? `<span class="date-pill end"><span>AutoPay</span><small>${icon("close")}Cancelled</small></span>` : "";
+    return `<div class="section-title" style="margin-top:0"><span class="micro muted">Seva dates</span><a href="#history/${esc(o.parent)}">View booking</a></div><nav class="date-rail${alertRail ? " alert" : ""}" aria-label="Seva dates">${items.map((i) => `<a href="#occurrence/${esc(i.id)}" class="date-pill ${i.status === "Performed" ? "done" : i.status === "Discontinued" ? "failed" : ""}" ${i.date === o.date ? 'aria-current="date"' : ""} aria-label="${esc(date(i.date))}, ${esc(i.status)}${i.date === o.date ? ", selected" : ""}">${esc(shortDate(i.date))}<small>${icon(i.status === "Performed" ? "check" : i.status === "Discontinued" ? "close" : "calendar")}${i.status === "Performed" ? "Performed" : esc(i.status)}</small></a>`).join("")}${endPill}</nav>`;
   }
   function certificateSvg(o, standalone = false) {
     const land = o.orient === "landscape";

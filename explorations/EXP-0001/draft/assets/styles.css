@@ -1957,3 +1957,11 @@ h1[tabindex="-1"]:focus {
 /* Booking Id as plain readable text */
 .booking-id{font-size:12px;color:var(--ink);margin-top:8px}
 .card-top .type-row{flex-wrap:nowrap}
+
+/* Booking Id bold, red highlight for cancelled / failed date strips, small Contact us */
+.booking-id{font-weight:600}
+.date-rail.alert .date-pill,.date-rail.alert .date-pill.done{background:#fff0e8;border-color:#f0c9b7;color:#8e351e}
+.date-rail.alert .date-pill[aria-current="date"],.date-rail.alert .date-pill.done[aria-current="date"],.date-rail.alert .date-pill.failed[aria-current="date"]{background:#ad361c;border-color:#ad361c;color:#fff}
+.date-rail.alert .date-pill.end{border-style:dashed}
+.support-small h2{font-size:13px}
+.support-small .text-link{font-size:12px;color:var(--muted);text-decoration:underline}
