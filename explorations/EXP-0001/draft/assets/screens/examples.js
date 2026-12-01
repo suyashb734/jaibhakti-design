@@ -16,7 +16,7 @@
             id: "N1",
             beneficiary: "Venkata Subramanian Chandrasekhar Sharma",
             gotra: "Bharadwaj",
-            name: "Rahu Gochar Vishesh: Rahu Dosh Shanti & Sarva Badha Mukti Weekly Daan Seva for Family Wellbeing",
+            items: "Neel Vastra, Til Daan Seva and Sarva Badha Mukti Daan Seva for Family Wellbeing",
           },
           {
             ...plans.N1,
@@ -68,7 +68,7 @@
           },
         ];
     return page(
-      longNames ? "Beneficiary Identification" : "Nirantar Cadences",
+      longNames ? "Beneficiary Identification" : "Seva Cadences",
       `<p class="list-intro">${longNames ? "Names wrap without clipping. Gotra distinguishes beneficiaries with the same name." : "Supported schedule variants. Lunar dates appear as Gregorian dates once confirmed."}</p>${examples
         .map((p) => {
           let card = planCard(p);

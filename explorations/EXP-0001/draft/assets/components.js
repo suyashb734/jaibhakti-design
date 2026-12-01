@@ -97,10 +97,10 @@
     return `<div class="screen"><header><a href="#${back}" class="circle-button" aria-label="Back">${icon("back")}</a><h1 tabindex="-1">${esc(title)}</h1>${end ? `<div class="header-end">${end}</div>` : ""}</header><div class="body fill">${content}</div>${footer}</div>`;
   }
   function identity(p, { large = false, schedule = "" } = {}) {
-    return `<div class="identity">${temple()}<div class="identity-content"><h${large ? "2" : "3"}>${esc(p.name)}</h${large ? "2" : "3"}><p class="temple-name">${esc(p.temple)}</p>${schedule ? `<p class="temple-name">${esc(schedule)}</p>` : ""}</div></div>`;
+    return `<div class="identity">${temple()}<div class="identity-content"><h${large ? "2" : "3"}>${esc(p.items || p.offering || p.name)}</h${large ? "2" : "3"}><p class="temple-name">${esc(p.temple)}</p>${schedule ? `<p class="temple-name">${esc(schedule)}</p>` : ""}</div></div>`;
   }
   function beneficiary(p) {
-    return `<div class="beneficiary"><strong>For ${esc(p.beneficiary)}</strong><span class="gotra">${esc(p.gotra)} gotra</span></div>`;
+    return `<div class="beneficiary"><strong>For ${esc(p.beneficiary)}</strong></div>`;
   }
   const daanItems = (p) => (p.items ? `<p class="offering">${esc(p.items)}</p>` : "");
   function progress(p) {
@@ -127,7 +127,7 @@
   function planCard(p) {
     const active = p.status === "Active";
     const nextLabel = p.next ? date(p.next) : "None registered";
-    return `<article class="card ${p.status === "Payment retrying" ? "soft" : ""}" data-plan="${esc(p.id)}"><div class="card-top">${badge(p.cadence, "brown")}${p.next ? `<div class="next-date"><span>Next seva</span><strong>${esc(nextLabel)}</strong></div>` : ""}</div>${identity(p)}${beneficiary(p)}${daanItems(p)}<p class="schedule">${icon("repeat")}${esc(p.schedule)}</p>${progress(p)}${p.status === "Payment retrying" ? notice("Payment retrying", `The 9 November seva was discontinued. We will retry until ${esc(formatted(p.retryEnd))} for the next eligible seva.`, "red", "alert") : ""}${button(active || p.status === "Cancelled" ? "View Details" : p.status === "Payment retrying" ? "View Payment Details" : "Restart Nirantar Seva", active && p.id === "N2" ? "occurrence/U1" : active || p.status === "Payment retrying" || p.status === "Cancelled" ? `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
+    return `<article class="card ${p.status === "Payment retrying" ? "soft" : ""}" data-plan="${esc(p.id)}"><div class="card-top"><div class="type-row">${badge(p.cadence, "brown")}${badge(p.schedule, "brown")}</div>${p.next ? `<div class="next-date"><span>Next seva</span><strong>${esc(nextLabel)}</strong></div>` : ""}</div>${identity(p)}${beneficiary(p)}<p class="booking-id">Booking Id: ${esc(p.ref)}</p>${progress(p)}${p.status === "Payment retrying" ? notice("Payment retrying", `The 9 November seva was discontinued. We will retry until ${esc(formatted(p.retryEnd))} for the next eligible seva.`, "red", "alert") : ""}${button(active || p.status === "Cancelled" ? "View Details" : p.status === "Payment retrying" ? "View Details" : "Restart Seva", active && p.id === "N2" ? "occurrence/U1" : active || p.status === "Payment retrying" || p.status === "Cancelled" ? `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
   }
   function evidenceSummary(o) {
     return `<div class="asset-status"><div>Certificate<strong class="${o.certificate === "Ready" ? "ready" : ""}">${icon(o.certificate === "Ready" ? "check" : "clock")}${esc(o.certificate)}</strong></div><div>Seva videos<strong class="${o.videos ? "ready" : ""}">${icon(o.videos ? "check" : "clock")}${o.videos ? `${o.videos} ${o.videos === 1 ? "video" : "videos"} ready` : "Preparing"}</strong></div></div>`;
@@ -135,7 +135,7 @@
   function occurrenceCard(o) {
     const done = o.status === "Performed";
     const cadence = ((window.JBDesign.getPlan && o.parent && window.JBDesign.getPlan(o.parent)) || {}).cadence || "Weekly";
-    return `<article class="card" data-occurrence="${esc(o.id)}"><div class="card-top">${o.parent ? badge(cadence, "brown") : badge("One time", "brown")}<div class="next-date"><span>${done ? "Performed" : "Next seva"}</span><strong>${esc(date(o.date))}</strong></div></div>${identity(o)}${beneficiary(o)}<p class="offering">${esc(o.offering)}</p>${done ? `${evidenceSummary(o)}${!o.videos && o.certificate === "Preparing" ? `<p class="micro muted spaced">Your certificate and videos will be available within 48 hours of completion.</p>` : ""}<div class="button-row">${o.videos ? button("Watch Videos", `videos/${o.id}`, "", "play") : button("View Seva Details", `occurrence/${o.id}`, "")}${o.certificate === "Ready" ? button("View Certificate", `certificate/${o.id}`, "secondary") : ""}</div>` : button("Track Seva Details", `occurrence/${o.id}`, "", "arrow")}</article>`;
+    return `<article class="card" data-occurrence="${esc(o.id)}"><div class="card-top">${o.parent ? badge(cadence, "brown") : badge("One time", "brown")}<div class="next-date"><span>${done ? "Performed" : "Next seva"}</span><strong>${esc(date(o.date))}</strong></div></div>${identity(o)}${beneficiary(o)}${done ? `${evidenceSummary(o)}${!o.videos && o.certificate === "Preparing" ? `<p class="micro muted spaced">Your certificate and videos will be available within 48 hours of completion.</p>` : ""}<div class="button-row">${o.videos ? button("Watch Videos", `videos/${o.id}`, "", "play") : button("View Seva Details", `occurrence/${o.id}`, "")}${o.certificate === "Ready" ? button("View Certificate", `certificate/${o.id}`, "secondary") : ""}</div>` : button("Track Seva Details", `occurrence/${o.id}`, "", "arrow")}</article>`;
   }
   function tabs(selected) {
     return `<nav class="tabs" role="tablist" aria-label="Booking categories">${[
@@ -164,7 +164,7 @@
     items = items.filter((i) => i.date !== o.date);
     items.push(o);
     items.sort((a, b) => a.date.localeCompare(b.date));
-    return `<div class="section-title" style="margin-top:0"><span class="micro muted">Nirantar Daan Seva</span><a href="#history/${esc(o.parent)}">View booking</a></div><nav class="date-rail" aria-label="Seva dates">${items.map((i) => `<a href="#occurrence/${esc(i.id)}" class="date-pill ${i.status === "Performed" ? "done" : i.status === "Discontinued" ? "failed" : ""}" ${i.date === o.date ? 'aria-current="date"' : ""} aria-label="${esc(date(i.date))}, ${esc(i.status)}${i.date === o.date ? ", selected" : ""}">${esc(shortDate(i.date))}<small>${icon(i.status === "Performed" ? "check" : i.status === "Discontinued" ? "close" : "calendar")}${i.status === "Performed" ? "Performed" : esc(i.status)}</small></a>`).join("")}</nav>`;
+    return `<div class="section-title" style="margin-top:0"><span class="micro muted">Seva dates</span><a href="#history/${esc(o.parent)}">View booking</a></div><nav class="date-rail" aria-label="Seva dates">${items.map((i) => `<a href="#occurrence/${esc(i.id)}" class="date-pill ${i.status === "Performed" ? "done" : i.status === "Discontinued" ? "failed" : ""}" ${i.date === o.date ? 'aria-current="date"' : ""} aria-label="${esc(date(i.date))}, ${esc(i.status)}${i.date === o.date ? ", selected" : ""}">${esc(shortDate(i.date))}<small>${icon(i.status === "Performed" ? "check" : i.status === "Discontinued" ? "close" : "calendar")}${i.status === "Performed" ? "Performed" : esc(i.status)}</small></a>`).join("")}</nav>`;
   }
   function certificateSvg(o, standalone = false) {
     const land = o.orient === "landscape";
@@ -179,8 +179,8 @@
       return lines;
     };
     const rows = land
-      ? [["Jai Bhakti", 120, 28], ["Certificate of Daan Seva", 205, 46], ["This seva was performed for", 270, 22], [o.beneficiary, 345, 40], [`${o.gotra} gotra`, 390, 22], [o.name, 470, 20], [o.temple, 535, 18], [formatted(o.date), 580, 24], [`Seva reference ${o.ref}`, 650, 16], ["SAMPLE CERTIFICATE", 725, 20, "#a78a67"]]
-      : [["Jai Bhakti", 160, 30], ["Certificate of Daan Seva", 260, 52], ["This seva was performed for", 345, 24], [o.beneficiary, 430, 44], [`${o.gotra} gotra`, 480, 25], [o.name, 600, 22], [o.temple, 675, 20], [formatted(o.date), 740, 28], [`Seva reference ${o.ref}`, 850, 18], ["SAMPLE CERTIFICATE", 970, 24, "#a78a67"]];
+      ? [["Jai Bhakti", 120, 28], ["Certificate of Daan Seva", 205, 46], ["This seva was performed for", 270, 22], [o.beneficiary, 345, 40], [`${o.gotra} gotra`, 390, 22], [o.name, 470, 20], [o.temple, 535, 18], [formatted(o.date), 580, 24], [`Booking Id: ${o.ref}`, 650, 16], ["SAMPLE CERTIFICATE", 725, 20, "#a78a67"]]
+      : [["Jai Bhakti", 160, 30], ["Certificate of Daan Seva", 260, 52], ["This seva was performed for", 345, 24], [o.beneficiary, 430, 44], [`${o.gotra} gotra`, 480, 25], [o.name, 600, 22], [o.temple, 675, 20], [formatted(o.date), 740, 28], [`Booking Id: ${o.ref}`, 850, 18], ["SAMPLE CERTIFICATE", 970, 24, "#a78a67"]];
     const text = rows
       .map(([t, y, s, f], i) => (i === 5 ? wrap(t, land ? 60 : 48) : [t]).map((line, k) => `<text x="${w / 2}" y="${y + k * (s + 8)}" font-size="${s}"${f ? ` fill="${f}"` : ""}>${esc(line)}</text>`).join(""))
       .join("");

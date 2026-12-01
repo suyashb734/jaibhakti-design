@@ -22,9 +22,9 @@
     if (special === "empty") {
       const empties = {
         nirantar: [
-          "Your Nirantar journey starts here",
-          "You do not have an active Nirantar Daan Seva yet.",
-          "Explore Nirantar Sevas",
+          "Your sevas start here",
+          "You do not have an active Daan Seva yet.",
+          "Explore Sevas",
         ],
         upcoming: [
           "No upcoming sevas",
@@ -40,7 +40,7 @@
       const [title, copy, cta] = empties[category];
       content = `<div class="empty-state"><div class="empty-icon">${icon(category === "completed" ? "certificate" : "temple")}</div><h2>${title}</h2><p>${copy}</p>${cta ? button(cta, "home") : ""}</div>`;
     } else if (special === "loading") {
-      content = `<p class="loading-label" role="status">Loading your Nirantar Sevas…</p><div aria-hidden="true">${[1, 2].map(() => '<div class="card"><div class="skeleton big"></div><div class="skeleton wide"></div><div class="skeleton half"></div><div class="skeleton wide"></div><div class="skeleton wide spaced"></div><div class="skeleton half"></div><div class="skeleton wide"></div></div>').join("")}</div>`;
+      content = `<p class="loading-label" role="status">Loading your sevas…</p><div aria-hidden="true">${[1, 2].map(() => '<div class="card"><div class="skeleton big"></div><div class="skeleton wide"></div><div class="skeleton half"></div><div class="skeleton wide"></div><div class="skeleton wide spaced"></div><div class="skeleton half"></div><div class="skeleton wide"></div></div>').join("")}</div>`;
     } else if (special === "error") {
       content = `<div class="empty-state"><div class="empty-icon">${icon("alert")}</div><h2>We couldn’t load your bookings</h2><p>Your bookings are safe. Check your connection and try again.</p>${button("Try Again", `bookings/${category}`)}</div>`;
     } else if (category === "nirantar") {
@@ -68,7 +68,7 @@
   function sections() {
     return page(
       "My Bookings",
-      `<p class="list-intro">Your ongoing sevas, upcoming dates and completed memories.</p><div class="section-summary"><div><strong>3</strong>Nirantar</div><div><strong>2</strong>Upcoming</div><div><strong>8</strong>Completed</div></div>${notice("1 seva needs payment attention", '<a href="#plan/N3">Meera Sharma · View payment details</a>', "red", "alert")}<div class="section-title"><h2>Nirantar Sevas</h2><a href="#bookings/nirantar">View all 3</a></div>${planCard(plans.N1)}<div class="section-title"><h2>Upcoming Sevas</h2><a href="#bookings/upcoming">View all 2</a></div>${occurrenceCard(occurrences.U1)}<div class="section-title"><h2>Completed Sevas</h2><a href="#bookings/completed">View all 8</a></div>${occurrenceCard(occurrences.C2)}`,
+      `<p class="list-intro">Your ongoing sevas, upcoming dates and completed memories.</p><div class="section-summary"><div><strong>3</strong>Ongoing</div><div><strong>2</strong>Upcoming</div><div><strong>8</strong>Completed</div></div>${notice("1 seva needs payment attention", '<a href="#plan/N3">Meera Sharma · View details</a>', "red", "alert")}<div class="section-title"><h2>Ongoing Sevas</h2><a href="#bookings/nirantar">View all 3</a></div>${planCard(plans.N1)}<div class="section-title"><h2>Upcoming Sevas</h2><a href="#bookings/upcoming">View all 2</a></div>${occurrenceCard(occurrences.U1)}<div class="section-title"><h2>Completed Sevas</h2><a href="#bookings/completed">View all 8</a></div>${occurrenceCard(occurrences.C2)}`,
       { back: "home" },
     );
   }

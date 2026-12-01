@@ -1953,3 +1953,7 @@ h1[tabindex="-1"]:focus {
 .attention-link svg:last-child{flex:none}
 .inactive-zone{background:#fff0e8;border:1px solid #f0c9b7;border-radius:14px;padding:12px;margin-top:16px;scroll-margin-top:12px}
 .inactive-zone .section-title{margin-top:0}
+
+/* Booking Id as plain readable text */
+.booking-id{font-size:12px;color:var(--ink);margin-top:8px}
+.card-top .type-row{flex-wrap:nowrap}
