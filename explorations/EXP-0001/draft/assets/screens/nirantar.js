@@ -76,7 +76,7 @@
     return page(
       "Seva History",
       `<p class="eyebrow">Nirantar Daan Seva · ${esc(p.schedule)}</p><h2 class="subheading spaced">For ${esc(p.beneficiary)}</h2><p class="subtext">${esc(p.gotra)} gotra · ${esc(p.ref)}</p><p class="list-intro">Each date keeps its own bill, certificate and videos. Discontinued dates remain in your history.</p><div class="card history-list">${items.map(historyRow).join("")}</div>`,
-      { back: `plan/${p.id}` },
+      { back: p.id === "N2" ? "occurrence/U1" : `plan/${p.id}` },
     );
   }
 
