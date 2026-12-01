@@ -109,7 +109,7 @@
       app.querySelector("h1")?.focus({ preventScroll: true });
     }
     bindForms();
-    if (!reduced()) app.querySelectorAll(".progress-wrap").forEach(countUp);
+    if (!reduced()) app.querySelectorAll(".progress-wrap.run").forEach(countUp);
   }
   const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function countUp(wrap) {
@@ -205,19 +205,6 @@
       });
   }
   app.addEventListener("click", async (event) => {
-    const go = event.target.closest("[data-plan] a.button");
-    if (go && !reduced() && !go.dataset.going) {
-      const wrap = go.closest("[data-plan]").querySelector(".progress-wrap");
-      if (wrap) {
-        event.preventDefault();
-        go.dataset.going = "1";
-        replayBar(wrap);
-        setTimeout(() => {
-          location.hash = go.getAttribute("href").slice(1);
-        }, 800);
-        return;
-      }
-    }
     const jump = event.target.closest("[data-scroll]");
     if (jump) {
       event.preventDefault();

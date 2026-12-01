@@ -104,13 +104,14 @@
   }
   const PLAN_TARGET = { N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4", N4: "occurrence/A0", N5: "occurrence/U5" };
   const daanItems = (p) => (p.items ? `<p class="offering">${esc(p.items)}</p>` : "");
-  function progress(p) {
+  function progress(p, animate = false) {
     // Never reaches 100%: 30% after the 1st seva, 40% after the 2nd, 50% after the 3rd, then slower and slower.
     const n = p.completed || 0;
     const pct = n <= 0 ? 0 : n === 1 ? 30 : n === 2 ? 40 : n === 3 ? 50 : 95 - 45 * Math.pow(0.8, n - 3);
     const r = Math.round(pct),
       w = pct.toFixed(1),
-      tone = pct < 35 ? "orange" : pct < 55 ? "gold" : "green",
+      alertPlan = animate && ["Cancelled", "Inactive", "Payment retrying"].includes(p.status),
+      tone = alertPlan ? "red" : pct < 35 ? "orange" : pct < 55 ? "gold" : "green",
       st = ((window.JBDesign.state || {}).barStyle) || "classic",
       styles = [["classic", "Classic"], ["striped", "Striped"], ["bubble", "Bubble"], ["chunky", "Chunky"], ["steps", "Steps"]],
       sw = `<p class="sample-switch bar-switch">Bar style: ${styles.map(([k, l]) => (k === st ? `<strong>${l}</strong>` : `<button type="button" class="link-btn" data-action="bar-style" data-value="${k}">${l}</button>`)).join(" · ")}</p>`,
@@ -123,7 +124,7 @@
     else if (st === "chunky") bar = `<div class="progress-track chunky" ${aria}><div class="progress-fill" style="--w:${w}%"><span class="in-pct">${num}</span></div></div>`;
     else if (st === "steps") bar = `<div class="steps-wrap"><span class="bubble" style="--w:${w}%">${num}</span><div class="steps-track" ${aria}><span class="steps-line">${fill}</span>${[0, 25, 50, 75, 100].map((x) => `<b class="step-dot${pct >= x ? " on" : ""}" style="left:${x}%;--d:${(x / 100) * 0.7}s"></b>`).join("")}</div></div>`;
     else bar = `<div class="progress-track" ${aria}>${fill}</div><p class="progress-copy">${num}</p>`;
-    return `<div class="progress-wrap run tone-${tone} style-${st}">${sw}<div class="progress-heading"><strong>Your Daan Seva progress</strong></div>${bar}</div>`;
+    return `<div class="progress-wrap${animate ? " run" : ""}${alertPlan ? " attention" : ""} tone-${tone} style-${st}">${sw}<div class="progress-heading"><strong>Your Daan Seva progress</strong></div>${bar}</div>`;
   }
   function paymentBadge(p) {
     return badge(
