@@ -32,7 +32,7 @@
     if (p.status === "Payment retrying")
       statusNotice = notice(
         "Your payment is being retried",
-        `The seva on 10 November was discontinued because payment was unsuccessful. We will retry until <b>${formatted(p.retryEnd)}</b> for the next eligible seva.`,
+        `The seva on 9 November was discontinued because payment was unsuccessful. We will retry until <b>${formatted(p.retryEnd)}</b> for the next eligible seva.`,
         "red",
         "alert",
       );
@@ -76,7 +76,7 @@
     return page(
       "Seva History",
       `<p class="eyebrow">Daan Seva · ${esc(p.schedule)}</p><h2 class="subheading spaced">For ${esc(p.beneficiary)}</h2><p class="subtext">${esc(p.gotra)} gotra · ${esc(p.ref)}</p><p class="list-intro">Each date keeps its own bill, certificate and videos. Discontinued dates remain in your history.</p><div class="card history-list">${items.map(historyRow).join("")}</div>`,
-      { back: p.id === "N2" ? "occurrence/U1" : `plan/${p.id}` },
+      { back: ({ N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4" })[p.id] || `plan/${p.id}` },
     );
   }
 
