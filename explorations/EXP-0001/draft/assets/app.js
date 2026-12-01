@@ -199,6 +199,9 @@
       });
   }
   app.addEventListener("click", async (event) => {
+    const fromCard = event.target.closest("[data-plan] a.button, [data-occurrence] a.button");
+    if (fromCard)
+      state.origin = currentRoute.startsWith("bookings/completed") ? "completed" : "nirantar";
     const jump = event.target.closest("[data-scroll]");
     if (jump) {
       event.preventDefault();
