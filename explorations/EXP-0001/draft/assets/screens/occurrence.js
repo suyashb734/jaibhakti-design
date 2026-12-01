@@ -30,7 +30,7 @@
     const owner = { "retry-success": "N3", milestone: "N1" }[o.parent] || o.parent,
       editable = o.parent === "checkout",
       canRequest = editable || plans[owner];
-    return `<section class="detail-section"><h2>Beneficiary details</h2><div class="card"><div class="edit-row"><div><p class="value">For ${esc(o.beneficiary)}</p><p class="small muted">${esc(o.gotra)} gotra</p></div>${editable ? icon("edit") : `<span class="lock">${icon("lock")}Locked</span>`}</div><p class="micro muted spaced">${editable ? "You can update these details before your first seva is performed." : "The first seva has been performed. Contact support to request a change for future sevas."}</p>${canRequest ? button(editable ? "Edit Beneficiary" : "Request a Change", editable ? "beneficiary/edit/checkout" : `beneficiary/locked/${owner}`, "secondary") : ""}</div></section>`;
+    return `<section class="detail-section"><h2>Beneficiary details</h2><div class="card"><p class="value">${esc(o.beneficiary)}</p>${editable ? button("Edit Beneficiary", "beneficiary/edit/checkout", "secondary") : ""}</div></section>`;
   }
 
   function occurrenceDetail(id) {

@@ -134,13 +134,12 @@
   function readDetails() {
     const form = document.getElementById("details-form");
     if (!form) return;
-    for (const key of ["name", "gotra", "phone"])
+    for (const key of ["name", "phone"])
       state.form[key] = (form.elements[key]?.value || "").trim();
   }
   function validateDetails() {
     const errors = {};
     if (!state.form.name) errors.name = "Enter the beneficiary’s full name.";
-    if (!state.form.gotra) errors.gotra = "Enter the beneficiary’s gotra.";
     if (!/^[6-9]\d{9}$/.test(state.form.phone))
       errors.phone = "Enter a valid 10-digit phone number.";
     state.formErrors = errors;
@@ -151,25 +150,20 @@
     if (edit)
       edit.addEventListener("submit", (event) => {
         event.preventDefault();
-        const name = edit.elements.beneficiary.value.trim(),
-          gotra = edit.elements.gotra.value.trim();
-        if (!name || !gotra) {
-          const missing = !name
-            ? edit.elements.beneficiary
-            : edit.elements.gotra;
+        const name = edit.elements.beneficiary.value.trim();
+        if (!name) {
+          const missing = edit.elements.beneficiary;
           missing.setAttribute("aria-invalid", "true");
-          document.getElementById("edit-feedback").textContent = !name
-            ? "Enter the beneficiary’s full name."
-            : "Enter the beneficiary’s gotra.";
+          document.getElementById("edit-feedback").textContent =
+            "Enter the beneficiary’s full name.";
           missing.focus();
           return;
         }
         if (edit.dataset.owner === "checkout") {
           state.form.name = name;
-          state.form.gotra = gotra;
           location.hash = "plan/checkout";
         } else {
-          state.edit = { name, gotra };
+          state.edit = { name };
           location.hash = "plan/new";
         }
         feedback(

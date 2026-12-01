@@ -19,7 +19,7 @@
       `<a class="menu-item ${featured ? "featured" : ""}" href="#${href}"><span class="menu-icon">${icon(ico)}</span><span class="menu-content"><strong>${title}</strong><small>${sub}</small></span>${icon("arrow", "arrow")}</a>`;
     return page(
       "Profile",
-      `<section class="profile-hero"><div class="avatar">RS</div><div><h2>Rohit Sharma</h2><p>+91 ••••• ••210</p>${badge("Kashyap · Profile gotra")}</div></section><div class="menu-list">${item("receipt", "My Bookings", "Track your Daan Sevas,<br>certificates and videos", "bookings/nirantar", true)}${item("pin", "Saved addresses", "For prasad delivery", "support/profile")}${item("globe", "App language", "English · Tap for हिंदी", "support/profile")}${item("chat", "Help and support", "Support for your bookings", "support/profile")}</div>${action("Log out", "demo-feedback", "secondary", 'data-message="Log out is shown as a design reference."')}`,
+      `<section class="profile-hero"><div class="avatar">RS</div><div><h2>Rohit Sharma</h2><p>+91 ••••• ••210</p></div></section><div class="menu-list">${item("receipt", "My Bookings", "Track your Daan Sevas,<br>certificates and videos", "bookings/nirantar", true)}${item("pin", "Saved addresses", "For prasad delivery", "support/profile")}${item("globe", "App language", "English · Tap for हिंदी", "support/profile")}${item("chat", "Help and support", "Support for your bookings", "support/profile")}</div>${action("Log out", "demo-feedback", "secondary", 'data-message="Log out is shown as a design reference."')}`,
       { back: "home" },
     );
   }

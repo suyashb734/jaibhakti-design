@@ -451,7 +451,6 @@
         id: "new",
         ref: "JB-N1045",
         beneficiary: state.edit.name,
-        gotra: state.edit.gotra,
         completed: 0,
         charge: 51,
         editable: true,
@@ -610,7 +609,6 @@
       temple: GAJ.temple,
       items: GAJ.items,
       beneficiary: state.form.name || "Aarav Sharma",
-      gotra: state.form.gotra || "Bharadwaj",
     };
   }
 

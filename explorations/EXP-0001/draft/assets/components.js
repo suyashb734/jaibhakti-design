@@ -170,7 +170,7 @@
     const mon = new Intl.DateTimeFormat("en", { month: "short" }).format(
       new Date(o.date + "T06:00:00+05:30"),
     );
-    return `<a class="history-item" href="#occurrence/${esc(o.id)}" aria-label="${esc(date(o.date))}, ${esc(o.status)}, for ${esc(o.beneficiary)}"><span class="history-date"><strong>${Number(iso[2])}</strong>${mon}</span><span class="history-content"><strong>${esc(date(o.date))}</strong><span>For ${esc(o.beneficiary)} · ${esc(o.gotra)} gotra</span>${o.status === "Performed" ? `<span>Certificate ${o.certificate === "Ready" ? "ready" : "preparing"} · ${o.videos ? `${o.videos} videos` : "Videos preparing"}</span>` : o.status === "Discontinued" ? "<span>Payment unsuccessful</span>" : ""}</span>${badge(o.status, o.status === "Performed" ? "green" : o.status === "Discontinued" ? "red" : "")}${icon("arrow", "arrow")}</a>`;
+    return `<a class="history-item" href="#occurrence/${esc(o.id)}" aria-label="${esc(date(o.date))}, ${esc(o.status)}, for ${esc(o.beneficiary)}"><span class="history-date"><strong>${Number(iso[2])}</strong>${mon}</span><span class="history-content"><strong>${esc(date(o.date))}</strong><span>For ${esc(o.beneficiary)}</span>${o.status === "Performed" ? `<span>Certificate ${o.certificate === "Ready" ? "ready" : "preparing"} · ${o.videos ? `${o.videos} videos` : "Videos preparing"}</span>` : o.status === "Discontinued" ? "<span>Payment unsuccessful</span>" : ""}</span>${badge(o.status, o.status === "Performed" ? "green" : o.status === "Discontinued" ? "red" : "")}${icon("arrow", "arrow")}</a>`;
   }
   function support() {
     return `<section class="detail-section support-small"><h2>Contact us</h2><a class="text-link" href="https://jaibhakti.com/customer-support" target="_blank" rel="noopener">Customer Support</a></section>`;
@@ -199,10 +199,10 @@
       return lines;
     };
     const rows = land
-      ? [["Jai Bhakti", 120, 28], ["Certificate of Daan Seva", 205, 46], ["This seva was performed for", 270, 22], [o.beneficiary, 345, 40], [`${o.gotra} gotra`, 390, 22], [o.name, 470, 20], [o.temple, 535, 18], [formatted(o.date), 580, 24], [`Booking Id: ${o.ref}`, 650, 16], ["SAMPLE CERTIFICATE", 725, 20, "#a78a67"]]
-      : [["Jai Bhakti", 160, 30], ["Certificate of Daan Seva", 260, 52], ["This seva was performed for", 345, 24], [o.beneficiary, 430, 44], [`${o.gotra} gotra`, 480, 25], [o.name, 600, 22], [o.temple, 675, 20], [formatted(o.date), 740, 28], [`Booking Id: ${o.ref}`, 850, 18], ["SAMPLE CERTIFICATE", 970, 24, "#a78a67"]];
+      ? [["Jai Bhakti", 120, 28], ["Certificate of Daan Seva", 205, 46], ["This seva was performed for", 270, 22], [o.beneficiary, 345, 40], [o.name, 440, 20], [o.temple, 535, 18], [formatted(o.date), 580, 24], [`Booking Id: ${o.ref}`, 650, 16], ["SAMPLE CERTIFICATE", 725, 20, "#a78a67"]]
+      : [["Jai Bhakti", 160, 30], ["Certificate of Daan Seva", 260, 52], ["This seva was performed for", 345, 24], [o.beneficiary, 430, 44], [o.name, 570, 22], [o.temple, 675, 20], [formatted(o.date), 740, 28], [`Booking Id: ${o.ref}`, 850, 18], ["SAMPLE CERTIFICATE", 970, 24, "#a78a67"]];
     const text = rows
-      .map(([t, y, s, f], i) => (i === 5 ? wrap(t, land ? 60 : 48) : [t]).map((line, k) => `<text x="${w / 2}" y="${y + k * (s + 8)}" font-size="${s}"${f ? ` fill="${f}"` : ""}>${esc(line)}</text>`).join(""))
+      .map(([t, y, s, f], i) => (i === 4 ? wrap(t, land ? 60 : 48) : [t]).map((line, k) => `<text x="${w / 2}" y="${y + k * (s + 8)}" font-size="${s}"${f ? ` fill="${f}"` : ""}>${esc(line)}</text>`).join(""))
       .join("");
     const attrs = standalone
       ? `xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"`
@@ -246,7 +246,7 @@
     if (o.status === "Discontinued")
       return `<ol class="timeline"><li class="failed"><span class="timeline-dot">${icon("close")}</span><div><strong>Seva discontinued</strong><p>Payment was unsuccessful for the seva on ${esc(date(o.date))}. This seva was not performed.</p></div></li></ol>`;
     const done = o.status === "Performed";
-    return `<ol class="timeline"><li class="${done ? "done" : o.status === "Scheduled" ? "current" : ""}"><span class="timeline-dot">${icon(done ? "check" : "calendar")}</span><div><strong>${o.status === "Registered" ? "Schedule confirmation pending" : o.status === "Awaiting payment" ? "Awaiting payment" : "Seva scheduled"}</strong><p>${esc(date(o.date))}</p></div></li><li class="${done ? "done" : ""}"><span class="timeline-dot">${icon(done ? "check" : "temple")}</span><div><strong>${done ? "Seva performed" : "Seva to be performed"}</strong><p>${done ? esc(date(o.date)) : "Planned for " + esc(date(o.date)) + ". Updates will appear here after the seva."}</p></div></li></ol>`;
+    return `<ol class="timeline"><li class="${done ? "done" : o.status === "Scheduled" ? "current" : ""}"><span class="timeline-dot">${icon(done ? "check" : "calendar")}</span><div><strong>${o.status === "Registered" ? "Schedule confirmation pending" : o.status === "Awaiting payment" ? "Awaiting payment" : "Seva scheduled"}</strong><p>${esc(date(o.date))}</p></div></li><li class="${done ? "done" : ""}"><span class="timeline-dot">${icon(done ? "check" : "temple")}</span><div><strong>${done ? "Seva performed" : "Seva to be performed"}</strong><p>${done ? esc(date(o.date)) + " · Completed at " + esc(o.completedAt || "10:30 AM") : "Planned for " + esc(date(o.date)) + ". Updates will appear here after the seva."}</p></div></li></ol>`;
   }
   function instructions(o) {
     return `<details class="details-block"><summary>${icon("info")}Seva instructions${icon("down", "chevron")}</summary><div class="details-content">Instructions will appear here once confirmed by the temple.</div></details>`;
@@ -259,7 +259,7 @@
   function bill(o) {
     if (o.status === "Discontinued")
       return `<div class="card"><p class="small muted">No payment was collected for this discontinued occurrence.</p></div>`;
-    return `<details class="details-block"><summary>${icon("receipt")}Bill details · ₹${o.amount}${icon("down", "chevron")}</summary><div class="details-content"><div class="data-rows">${row("Offering", o.offering)}${row("For", o.beneficiary, o.gotra + " gotra")}${row("Seva date", date(o.date))}${row("Amount paid", `₹${o.amount}`, o.intro ? "Introductory price" : "")}${row("Reference", o.ref)}</div></div></details>`;
+    return `<details class="details-block"><summary>${icon("receipt")}Bill details · ₹${o.amount}${icon("down", "chevron")}</summary><div class="details-content"><div class="data-rows">${row("Offering", o.offering)}${row("For", o.beneficiary)}${row("Seva date", date(o.date))}${row("Amount paid", `₹${o.amount}`, o.intro ? "Introductory price" : "")}${row("Reference", o.ref)}</div></div></details>`;
   }
   function rating(o) {
     if (o.status !== "Performed") return "";
