@@ -109,6 +109,27 @@
       app.querySelector("h1")?.focus({ preventScroll: true });
     }
     bindForms();
+    if (!reduced()) app.querySelectorAll(".progress-wrap").forEach(countUp);
+  }
+  const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function countUp(wrap) {
+    wrap.querySelectorAll("[data-count]").forEach((el) => {
+      const target = Number(el.dataset.count),
+        start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / 700);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3))) + "%";
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      el.textContent = "0%";
+      requestAnimationFrame(tick);
+    });
+  }
+  function replayBar(wrap) {
+    wrap.classList.remove("run");
+    void wrap.offsetWidth;
+    wrap.classList.add("run");
+    countUp(wrap);
   }
   function readDetails() {
     const form = document.getElementById("details-form");
@@ -184,6 +205,19 @@
       });
   }
   app.addEventListener("click", async (event) => {
+    const go = event.target.closest("[data-plan] a.button");
+    if (go && !reduced() && !go.dataset.going) {
+      const wrap = go.closest("[data-plan]").querySelector(".progress-wrap");
+      if (wrap) {
+        event.preventDefault();
+        go.dataset.going = "1";
+        replayBar(wrap);
+        setTimeout(() => {
+          location.hash = go.getAttribute("href").slice(1);
+        }, 800);
+        return;
+      }
+    }
     const jump = event.target.closest("[data-scroll]");
     if (jump) {
       event.preventDefault();
@@ -206,6 +240,10 @@
           "aria-expanded",
           String(document.querySelector(".studio").classList.contains("open")),
         );
+    }
+    if (a === "bar-style") {
+      state.barStyle = el.dataset.value;
+      render({ preserveScroll: true });
     }
     if (a === "older") {
       state.completedLimit = completed.length;

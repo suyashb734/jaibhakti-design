@@ -1969,3 +1969,47 @@ h1[tabindex="-1"]:focus {
 /* header links on seva date page */
 .rail-links{display:flex;gap:14px}
 .rail-links a{font-size:12px}
+
+/* Progress bar variants, colour tiers by percentage, grow-from-zero animation */
+.progress-wrap{--bar:#28835b;--bar2:#5bb98a}
+.progress-wrap.tone-orange{--bar:#ef7d22;--bar2:#f7a65a}
+.progress-wrap.tone-gold{--bar:#e0a21a;--bar2:#f3cd5c}
+.progress-wrap.tone-green{--bar:#28835b;--bar2:#5bb98a}
+.progress-wrap .progress-fill{width:var(--w,0%);background:var(--bar)}
+.progress-wrap.run .progress-fill{animation:pg-grow .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes pg-grow{from{width:0}}
+.progress-wrap .progress-copy span,.progress-wrap .bar-pct{color:var(--bar);font-weight:600}
+.bar-switch{margin:0 0 8px}
+.link-btn{background:none;border:0;padding:0;font:inherit;color:var(--red);text-decoration:underline;cursor:pointer}
+
+/* striped */
+.progress-track.striped{height:14px;flex:1}
+.progress-track.striped .progress-fill{background:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 7px,rgba(255,255,255,0) 7px 14px),linear-gradient(var(--bar2),var(--bar))}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-pct{font-size:12px;min-width:34px;text-align:right}
+
+/* bubble */
+.bubble-wrap,.steps-wrap{position:relative;padding-top:28px}
+.bubble{position:absolute;top:0;left:clamp(20px,var(--w),calc(100% - 20px));transform:translateX(-50%);background:var(--bar);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:7px;line-height:1.3}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;background:var(--bar);transform:translateX(-50%) rotate(45deg)}
+.progress-wrap.run .bubble{animation:pg-bubble .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes pg-bubble{from{left:20px}}
+.progress-track.thick{height:10px}
+.progress-track.thick .progress-fill{background:linear-gradient(var(--bar2),var(--bar))}
+
+/* chunky */
+.progress-track.chunky{height:20px;border-radius:12px}
+.progress-track.chunky .progress-fill{position:relative;border-radius:12px;background:var(--bar);min-width:44px}
+.progress-track.chunky .progress-fill::before{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}
+.in-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:600}
+
+/* steps */
+.steps-track{position:relative;height:16px;margin:0 8px}
+.steps-line{position:absolute;left:0;right:0;top:6px;height:4px;border-radius:4px;background:#f0e4ce;overflow:hidden}
+.steps-line .progress-fill{height:100%;border-radius:4px}
+.step-dot{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:3px solid #e6d6bb;box-sizing:border-box}
+.progress-wrap.run .step-dot.on{animation:pg-dot .2s ease-out both;animation-delay:var(--d)}
+.step-dot.on{background:var(--bar);border-color:var(--bar)}
+@keyframes pg-dot{from{background:#fff;border-color:#e6d6bb}}
+.steps-wrap .bubble{left:clamp(20px,var(--w),calc(100% - 20px))}
+@media (prefers-reduced-motion:reduce){.progress-wrap.run .progress-fill,.progress-wrap.run .bubble,.progress-wrap.run .step-dot.on{animation:none}}
