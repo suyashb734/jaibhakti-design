@@ -26,6 +26,7 @@
     paymentPage,
     cadencePage,
     supportPage,
+    resumePage,
     esc,
   } = window.JBDesign;
   const app = document.getElementById("app");
@@ -86,6 +87,7 @@
       output = bookings(id || "nirantar", kind);
     else if (kind === "components") output = cadencePage(id === "long-names");
     else if (kind === "support") output = supportPage(id);
+    else if (kind === "resume") output = resumePage(id, owner);
     else output = home();
     app.innerHTML = output;
     app.dataset.route = currentRoute;
@@ -109,17 +111,37 @@
       app.querySelector("h1")?.focus({ preventScroll: true });
     }
     bindForms();
+    if (!reduced()) app.querySelectorAll(".progress-wrap.run").forEach(countUp);
+  }
+  const reduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function countUp(wrap) {
+    wrap.querySelectorAll("[data-count]").forEach((el) => {
+      const target = Number(el.dataset.count),
+        start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / 700);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3))) + "%";
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      el.textContent = "0%";
+      requestAnimationFrame(tick);
+    });
+  }
+  function replayBar(wrap) {
+    wrap.classList.remove("run");
+    void wrap.offsetWidth;
+    wrap.classList.add("run");
+    countUp(wrap);
   }
   function readDetails() {
     const form = document.getElementById("details-form");
     if (!form) return;
-    for (const key of ["name", "gotra", "phone"])
+    for (const key of ["name", "phone"])
       state.form[key] = (form.elements[key]?.value || "").trim();
   }
   function validateDetails() {
     const errors = {};
     if (!state.form.name) errors.name = "Enter the beneficiary’s full name.";
-    if (!state.form.gotra) errors.gotra = "Enter the beneficiary’s gotra.";
     if (!/^[6-9]\d{9}$/.test(state.form.phone))
       errors.phone = "Enter a valid 10-digit phone number.";
     state.formErrors = errors;
@@ -130,25 +152,20 @@
     if (edit)
       edit.addEventListener("submit", (event) => {
         event.preventDefault();
-        const name = edit.elements.beneficiary.value.trim(),
-          gotra = edit.elements.gotra.value.trim();
-        if (!name || !gotra) {
-          const missing = !name
-            ? edit.elements.beneficiary
-            : edit.elements.gotra;
+        const name = edit.elements.beneficiary.value.trim();
+        if (!name) {
+          const missing = edit.elements.beneficiary;
           missing.setAttribute("aria-invalid", "true");
-          document.getElementById("edit-feedback").textContent = !name
-            ? "Enter the beneficiary’s full name."
-            : "Enter the beneficiary’s gotra.";
+          document.getElementById("edit-feedback").textContent =
+            "Enter the beneficiary’s full name.";
           missing.focus();
           return;
         }
         if (edit.dataset.owner === "checkout") {
           state.form.name = name;
-          state.form.gotra = gotra;
           location.hash = "plan/checkout";
         } else {
-          state.edit = { name, gotra };
+          state.edit = { name };
           location.hash = "plan/new";
         }
         feedback(
@@ -184,6 +201,15 @@
       });
   }
   app.addEventListener("click", async (event) => {
+    const fromCard = event.target.closest("[data-plan] a.button, [data-occurrence] a.button");
+    if (fromCard)
+      state.origin = currentRoute.startsWith("bookings/completed") ? "completed" : "nirantar";
+    const jump = event.target.closest("[data-scroll]");
+    if (jump) {
+      event.preventDefault();
+      document.getElementById(jump.dataset.scroll)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     const tab = event.target.closest("[data-tab]");
     if (tab) {
       location.hash = "bookings/" + tab.dataset.tab;
@@ -200,6 +226,18 @@
           "aria-expanded",
           String(document.querySelector(".studio").classList.contains("open")),
         );
+    }
+    if (a === "bar-style") {
+      state.barStyle = el.dataset.value;
+      render({ preserveScroll: true });
+    }
+    if (a === "pick-package") {
+      state.resumePlan = el.dataset.value;
+      render({ preserveScroll: true });
+    }
+    if (a === "pick-upi") {
+      state.upi = el.dataset.value;
+      render({ preserveScroll: true });
     }
     if (a === "older") {
       state.completedLimit = completed.length;
@@ -296,14 +334,15 @@
     if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
       return;
     event.preventDefault();
-    const ids = ["nirantar", "upcoming", "completed"],
+    const ids = ["nirantar", "completed"],
+
       i = ids.indexOf(tab.dataset.tab),
       n =
         event.key === "Home"
           ? 0
           : event.key === "End"
-            ? 2
-            : (i + (event.key === "ArrowRight" ? 1 : 2)) % 3;
+            ? 1
+            : (i + 1) % ids.length;
     location.hash = "bookings/" + ids[n];
     setTimeout(() => document.getElementById("tab-" + ids[n])?.focus(), 0);
   });

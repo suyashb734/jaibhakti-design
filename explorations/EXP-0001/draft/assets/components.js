@@ -96,14 +96,24 @@
   ) {
     return `<div class="screen"><header><a href="#${back}" class="circle-button" aria-label="Back">${icon("back")}</a><h1 tabindex="-1">${esc(title)}</h1>${end ? `<div class="header-end">${end}</div>` : ""}</header><div class="body fill">${content}</div>${footer}</div>`;
   }
-  function identity(p, { large = false } = {}) {
-    return `<div class="identity">${temple()}<div class="identity-content"><h${large ? "2" : "3"}>${esc(p.name)}</h${large ? "2" : "3"}><p class="temple-name">${esc(p.temple)}</p></div></div>`;
+  function identity(p, { large = false, schedule = "" } = {}) {
+    return `<div class="identity">${temple()}<div class="identity-content"><h${large ? "2" : "3"}>${esc(p.items || p.offering || p.name)}</h${large ? "2" : "3"}><p class="temple-name">${esc(p.temple)}</p>${schedule ? `<p class="temple-name">${esc(schedule)}</p>` : ""}</div></div>`;
   }
   function beneficiary(p) {
-    return `<div class="beneficiary"><strong>For ${esc(p.beneficiary)}</strong><span class="gotra">${esc(p.gotra)} gotra</span></div>`;
+    return `<div class="beneficiary"><strong>For ${esc(p.beneficiary)}</strong></div>`;
   }
-  function progress(p) {
-    return `<div class="progress-wrap"><div class="progress-heading"><strong>Recommended sankalp</strong><span>${p.completed} of ${p.target}</span></div><div class="progress-track" role="progressbar" aria-label="Recommended milestone" aria-valuemin="0" aria-valuemax="${p.target}" aria-valuenow="${p.completed}" aria-valuetext="${p.completed} of ${p.target} recommended ${esc(p.unit)} completed"><div class="progress-fill" style="width:${Math.min(100, (p.completed / p.target) * 100)}%"></div></div><p class="progress-copy">${p.completed} of ${p.target} recommended ${esc(p.unit)} completed</p></div>`;
+  const PLAN_TARGET = { N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4", N4: "occurrence/A0", N5: "occurrence/U5" };
+  const daanItems = (p) => (p.items ? `<p class="offering">${esc(p.items)}</p>` : "");
+  function progress(p, animate = false, { heading = true } = {}) {
+    // Never reaches 100%: 30% after the 1st seva, 40% after the 2nd, 50% after the 3rd, then slower and slower.
+    const n = p.completed || 0;
+    const pct = n <= 0 ? 0 : n === 1 ? 30 : n === 2 ? 40 : n === 3 ? 50 : 95 - 45 * Math.pow(0.8, n - 3);
+    const r = Math.round(pct),
+      w = pct.toFixed(1),
+      alertPlan = animate && ["Cancelled", "Inactive", "Payment retrying"].includes(p.status),
+      tone = alertPlan ? "red" : pct < 35 ? "g1" : pct < 45 ? "g2" : pct < 55 ? "g3" : "g4",
+      aria = `role="progressbar" aria-label="Daan Seva progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r}"`;
+    return `<div class="progress-wrap${animate ? " run" : ""}${alertPlan ? " attention" : ""} tone-${tone} style-striped">${heading ? `<div class="progress-heading"><strong>Your Daan Seva progress</strong></div>` : ""}<div class="bar-row"><div class="progress-track striped" ${aria}><div class="progress-fill" style="--w:${w}%"></div></div><span class="bar-pct"><span data-count="${r}">${r}%</span></span></div></div>`;
   }
   function paymentBadge(p) {
     return badge(
@@ -122,20 +132,20 @@
   }
   function planCard(p) {
     const active = p.status === "Active";
-    const nextLabel = p.next ? date(p.next) : "No upcoming seva registered";
-    return `<article class="card ${p.status === "Payment retrying" ? "soft" : ""}" data-plan="${esc(p.id)}"><div class="type-row"><span class="type-label">Nirantar Daan Seva</span>${badge(p.cadence, "brown")}</div>${identity(p)}${beneficiary(p)}<p class="schedule">${icon("repeat")}${esc(p.schedule)}</p>${progress(p)}<div class="data-rows">${row("Next seva", nextLabel, p.next ? p.registration : "")}${row("AutoPay", p.status, active && p.chargeDate ? `₹${p.charge} on ${formatted(p.chargeDate)}` : "")}</div>${p.status === "Payment retrying" ? notice("Payment retrying", `The 10 November seva was discontinued. We will retry until ${esc(formatted(p.retryEnd))} for the next eligible seva.`, "red", "alert") : ""}${button(active ? "View Details" : p.status === "Payment retrying" ? "View Payment Details" : p.status === "Inactive" ? "Restart Nirantar Seva" : "Book This Seva Again", active || p.status === "Payment retrying" ? `plan/${p.id}` : "details", "", active ? "arrow" : "")}</article>`;
+    const nextLabel = p.next ? date(p.next) : "None registered";
+    return `<article class="card ${p.status === "Payment retrying" ? "soft" : ""}" data-plan="${esc(p.id)}"><div class="card-top"><div class="type-row">${badge(p.cadence, "brown")}${badge(p.schedule, "brown")}</div>${p.next ? `<div class="next-date"><span>Next seva</span><strong>${esc(nextLabel)}</strong></div>` : ""}</div>${identity(p)}${beneficiary(p)}<p class="booking-id">Booking Id: ${esc(p.ref)}</p>${progress(p)}${p.status === "Payment retrying" ? notice("Payment retrying", `The 9 November seva was discontinued. We will retry until ${esc(formatted(p.retryEnd))} for the next eligible seva.`, "red", "alert") : ""}${button(active || p.status === "Cancelled" ? "View Details" : p.status === "Payment retrying" ? "View Details" : "Restart Seva", PLAN_TARGET[p.id] && (active || p.status === "Payment retrying" || p.status === "Cancelled") ? PLAN_TARGET[p.id] : active || p.status === "Payment retrying" || p.status === "Cancelled" ? `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
   }
   function evidenceSummary(o) {
     return `<div class="asset-status"><div>Certificate<strong class="${o.certificate === "Ready" ? "ready" : ""}">${icon(o.certificate === "Ready" ? "check" : "clock")}${esc(o.certificate)}</strong></div><div>Seva videos<strong class="${o.videos ? "ready" : ""}">${icon(o.videos ? "check" : "clock")}${o.videos ? `${o.videos} ${o.videos === 1 ? "video" : "videos"} ready` : "Preparing"}</strong></div></div>`;
   }
   function occurrenceCard(o) {
     const done = o.status === "Performed";
-    return `<article class="card" data-occurrence="${esc(o.id)}"><div class="type-row"><span class="type-label">${o.parent ? "Nirantar" : "One time"}</span>${badge(done ? "Performed" : o.status, done ? "green" : "")}</div>${identity(o)}${beneficiary(o)}<p class="occurrence-date">${done ? "Performed · " : ""}${esc(date(o.date))}</p><p class="offering">${esc(o.offering)}</p>${done ? `<div class="card-footer"><span>Amount paid</span><strong>₹${o.amount}${o.intro ? " · Introductory price" : ""}</strong></div>${evidenceSummary(o)}${!o.videos && o.certificate === "Preparing" ? `<p class="micro muted spaced">Your certificate and videos will be available within 48 hours of completion.</p>` : ""}<div class="button-row">${o.videos ? button("Watch Videos", `videos/${o.id}`, "", "play") : button("View Seva Details", `occurrence/${o.id}`, "")}${o.certificate === "Ready" ? button("View Certificate", `certificate/${o.id}`, "secondary") : ""}</div>` : button("Track Seva Details", `occurrence/${o.id}`, "", "arrow")}</article>`;
+    const cadence = ((window.JBDesign.getPlan && o.parent && window.JBDesign.getPlan(o.parent)) || {}).cadence || "Weekly";
+    return `<article class="card" data-occurrence="${esc(o.id)}"><div class="card-top">${o.parent ? badge(cadence, "brown") : badge("One time", "brown")}<div class="next-date"><span>${done ? "Performed" : "Next seva"}</span><strong>${esc(date(o.date))}</strong></div></div>${identity(o)}${beneficiary(o)}${done ? `${evidenceSummary(o)}${!o.videos && o.certificate === "Preparing" ? `<p class="micro muted spaced">Your certificate and videos will be available within 48 hours of completion.</p>` : ""}${button("View Seva Details", `occurrence/${o.id}`, "", "arrow")}` : button("Track Seva Details", `occurrence/${o.id}`, "", "arrow")}</article>`;
   }
   function tabs(selected) {
     return `<nav class="tabs" role="tablist" aria-label="Booking categories">${[
-      ["nirantar", "Nirantar Sevas"],
-      ["upcoming", "Upcoming"],
+      ["nirantar", "Upcoming Sevas"],
       ["completed", "Completed"],
     ]
       .map(
@@ -149,10 +159,10 @@
     const mon = new Intl.DateTimeFormat("en", { month: "short" }).format(
       new Date(o.date + "T06:00:00+05:30"),
     );
-    return `<a class="history-item" href="#occurrence/${esc(o.id)}" aria-label="${esc(date(o.date))}, ${esc(o.status)}, for ${esc(o.beneficiary)}"><span class="history-date"><strong>${Number(iso[2])}</strong>${mon}</span><span class="history-content"><strong>${esc(date(o.date))}</strong><span>For ${esc(o.beneficiary)} · ${esc(o.gotra)} gotra</span><span>${o.status === "Performed" ? `Certificate ${o.certificate === "Ready" ? "ready" : "preparing"} · ${o.videos ? `${o.videos} videos` : "Videos preparing"}` : o.status === "Discontinued" ? "Payment unsuccessful" : esc(o.status)}</span></span>${badge(o.status, o.status === "Performed" ? "green" : o.status === "Discontinued" ? "red" : "")}${icon("arrow", "arrow")}</a>`;
+    return `<a class="history-item" href="#occurrence/${esc(o.id)}" aria-label="${esc(date(o.date))}, ${esc(o.status)}, for ${esc(o.beneficiary)}"><span class="history-date"><strong>${Number(iso[2])}</strong>${mon}</span><span class="history-content"><strong>${esc(date(o.date))}</strong><span>For ${esc(o.beneficiary)}</span>${o.status === "Performed" ? `<span>Certificate ${o.certificate === "Ready" ? "ready" : "preparing"} · ${o.videos ? `${o.videos} videos` : "Videos preparing"}</span>` : o.status === "Discontinued" ? "<span>Payment unsuccessful</span>" : ""}</span>${badge(o.status, o.status === "Performed" ? "green" : o.status === "Discontinued" ? "red" : "")}${icon("arrow", "arrow")}</a>`;
   }
-  function support(ref) {
-    return `<section class="detail-section"><h2>Help and support</h2><div class="support-row">${button("WhatsApp Support", `support/${ref}`, "green", "chat")}${button("Email Support", `support/${ref}`, "secondary", "mail")}</div><p class="support-caption">We’ll include reference ${esc(ref)} with your request.</p></section>`;
+  function support() {
+    return `<section class="detail-section support-small"><h2>Contact us</h2><a class="text-link" href="https://jaibhakti.com/customer-support" target="_blank" rel="noopener">Customer Support</a></section>`;
   }
   function dateRail(o) {
     if (!o.parent) return "";
@@ -160,28 +170,87 @@
     items = items.filter((i) => i.date !== o.date);
     items.push(o);
     items.sort((a, b) => a.date.localeCompare(b.date));
-    return `<div class="section-title" style="margin-top:0"><span class="micro muted">Nirantar Daan Seva</span><a href="#plan/${esc(o.parent)}">View booking</a></div><nav class="date-rail" aria-label="Seva dates">${items.map((i) => `<a href="#occurrence/${esc(i.id)}" class="date-pill ${i.status === "Performed" ? "done" : i.status === "Discontinued" ? "failed" : ""}" ${i.date === o.date ? 'aria-current="date"' : ""} aria-label="${esc(date(i.date))}, ${esc(i.status)}${i.date === o.date ? ", selected" : ""}">${esc(shortDate(i.date))}<small>${icon(i.status === "Performed" ? "check" : i.status === "Discontinued" ? "close" : "calendar")}${i.status === "Performed" ? "Performed" : esc(i.status)}</small></a>`).join("")}</nav>`;
+    const pl = window.JBDesign.getPlan(o.parent),
+      alertRail = ["Cancelled", "Inactive", "Payment retrying"].includes(pl.status),
+      endPill = pl.status === "Cancelled" ? `<span class="date-pill end alert"><span>AutoPay</span><small>${icon("close")}Cancelled</small></span>` : "";
+    return `<h2 class="rail-heading">Your progress</h2><nav class="date-rail" aria-label="Seva dates">${items.map((i) => `<a href="#occurrence/${esc(i.id)}" class="date-pill ${i.status === "Performed" ? "done" : i.status === "Discontinued" ? "failed" : ""}${alertRail && ["Discontinued", "Awaiting payment"].includes(i.status) ? " alert" : ""}" ${i.date === o.date ? 'aria-current="date"' : ""} aria-label="${esc(date(i.date))}, ${esc(i.status)}${i.date === o.date ? ", selected" : ""}">${esc(shortDate(i.date))}<small>${icon(i.status === "Performed" ? "check" : i.status === "Discontinued" ? "close" : "calendar")}${i.status === "Performed" ? "Performed" : esc(i.status)}</small></a>`).join("")}${endPill}</nav><p class="rail-history"><a href="#history/${esc(o.parent)}">View seva history</a></p>`;
   }
+  function certificateSvg(o, standalone = false) {
+    const land = o.orient === "landscape";
+    const [w, h] = land ? [1100, 800] : [900, 1100];
+    const wrap = (t, max) => {
+      const lines = [];
+      let cur = "";
+      String(t).split(" ").forEach((w) => {
+        if ((cur + " " + w).trim().length > max) { lines.push(cur); cur = w; } else cur = (cur + " " + w).trim();
+      });
+      lines.push(cur);
+      return lines;
+    };
+    const rows = land
+      ? [["Jai Bhakti", 120, 28], ["Certificate of Daan Seva", 205, 46], ["This seva was performed for", 270, 22], [o.beneficiary, 345, 40], [o.name, 440, 20], [o.temple, 535, 18], [formatted(o.date), 580, 24], [`Booking Id: ${o.ref}`, 650, 16], ["SAMPLE CERTIFICATE", 725, 20, "#a78a67"]]
+      : [["Jai Bhakti", 160, 30], ["Certificate of Daan Seva", 260, 52], ["This seva was performed for", 345, 24], [o.beneficiary, 430, 44], [o.name, 570, 22], [o.temple, 675, 20], [formatted(o.date), 740, 28], [`Booking Id: ${o.ref}`, 850, 18], ["SAMPLE CERTIFICATE", 970, 24, "#a78a67"]];
+    const text = rows
+      .map(([t, y, s, f], i) => (i === 4 ? wrap(t, land ? 60 : 48) : [t]).map((line, k) => `<text x="${w / 2}" y="${y + k * (s + 8)}" font-size="${s}"${f ? ` fill="${f}"` : ""}>${esc(line)}</text>`).join(""))
+      .join("");
+    const attrs = standalone
+      ? `xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"`
+      : `class="asset-art" role="img" aria-label="${esc("Certificate for " + o.beneficiary + ", " + formatted(o.date))}"`;
+    return `<svg ${attrs} viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#fffaf0"/><rect x="35" y="35" width="${w - 70}" height="${h - 70}" fill="none" stroke="#ac8250"/><rect x="50" y="50" width="${w - 100}" height="${h - 100}" fill="none" stroke="#d3ba95"/><g text-anchor="middle" fill="#3a1604" font-family="Poppins,sans-serif">${text}</g></svg>`;
+  }
+  function posterSvg(land, standalone = false) {
+    const [w, h] = land ? [640, 400] : [360, 640];
+    const move = land ? "translate(260 105)" : "translate(120 260)";
+    const id = land ? "poster-land" : "poster-port";
+    const attrs = standalone
+      ? `xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"`
+      : 'aria-hidden="true"';
+    return `<svg ${attrs} viewBox="0 0 ${w} ${h}"><defs><radialGradient id="${id}"><stop stop-color="#835328"/><stop offset="1" stop-color="#38200f"/></radialGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/><rect x="15" y="15" width="${w - 30}" height="${h - 30}" rx="18" fill="none" stroke="#a77c43" opacity=".6"/><g transform="${move} scale(5)" fill="none" stroke="#efc877" stroke-width=".65" stroke-linecap="round" stroke-linejoin="round">${paths.temple}</g></svg>`;
+  }
+  const orientClass = (o) => (o.orient === "landscape" ? "landscape" : "portrait");
+  const certificatePreview = (o, link = true) =>
+    link
+      ? `<a class="asset-preview ${orientClass(o)}" href="#certificate/${esc(o.id)}" aria-label="Open certificate for ${esc(date(o.date))}">${certificateSvg(o)}</a>`
+      : `<div class="asset-preview large ${orientClass(o)}">${certificateSvg(o)}</div>`;
+  const videoThumb = (o, n = 1, total = 1) =>
+    `<a class="video-thumb ${orientClass(o)}" href="#videos/${esc(o.id)}" aria-label="Play seva video ${n} of ${total}, ${esc(date(o.date))}">${posterSvg(o.orient === "landscape")}<span class="play-control">${icon("play")}</span></a>`;
+  function assetButtons(o, kind, n = 1) {
+    const download =
+      kind === "certificate"
+        ? action("Download", "certificate-download", "", `data-id="${esc(o.id)}"`, "download")
+        : `<a class="button" href="assets/sample-seva-preview.webm" download="sample-seva-video-${n}.webm">${icon("download")}Download</a>`;
+    return `<div class="button-row">${download}${action("Share", "asset-share", "secondary", `data-id="${esc(o.id)}" data-kind="${kind}"`, "share")}</div>`;
+  }
+  const videoBlocks = (o) =>
+    Array.from(
+      { length: o.videos },
+      (_, i) =>
+        `<div class="video-item">${o.videos > 1 ? `<p class="micro muted spaced">Video ${i + 1} of ${o.videos}</p>` : ""}${videoThumb(o, i + 1, o.videos)}${assetButtons(o, "video", i + 1)}</div>`,
+    ).join("");
+  const sampleSwitch = (kind, o) => {
+    const route = kind === "certificate" ? "certificate" : "videos";
+    return `<p class="sample-switch">Sample layout: ${o.orient === "landscape" ? `<a href="#${route}/C1">Portrait</a> · <strong>Landscape</strong>` : `<strong>Portrait</strong> · <a href="#${route}/landscape">Landscape</a>`}</p>`;
+  };
   function timeline(o) {
     if (o.status === "Discontinued")
-      return `<ol class="timeline"><li class="failed"><span class="timeline-dot">${icon("close")}</span><div><strong>Seva discontinued</strong><p>Payment was unsuccessful for ${esc(date(o.date))}. This seva was not performed.</p></div></li></ol>`;
+      return `<ol class="timeline"><li class="failed"><span class="timeline-dot">${icon("close")}</span><div><strong>Seva discontinued</strong><p>Payment was unsuccessful for the seva on ${esc(date(o.date))}. This seva was not performed.</p></div></li></ol>`;
     const done = o.status === "Performed";
-    return `<ol class="timeline"><li class="done"><span class="timeline-dot">${icon("check")}</span><div><strong>Seva booked</strong><p>Payment received · ${esc(date(o.booked))}</p></div></li><li class="${done ? "done" : o.status === "Scheduled" ? "current" : ""}"><span class="timeline-dot">${icon(done ? "check" : "calendar")}</span><div><strong>${o.status === "Registered" ? "Schedule confirmation pending" : "Seva scheduled"}</strong><p>${esc(date(o.date))}</p></div></li><li class="${done ? "done" : ""}"><span class="timeline-dot">${icon(done ? "check" : "temple")}</span><div><strong>${done ? "Seva performed" : "Seva to be performed"}</strong><p>${done ? esc(date(o.date)) + " · 9:00 AM" : "Updates will appear here after the seva."}</p></div></li></ol>`;
+    return `<ol class="timeline"><li class="${done ? "done" : o.status === "Scheduled" ? "current" : ""}"><span class="timeline-dot">${icon(done ? "check" : "calendar")}</span><div><strong>${o.status === "Registered" ? "Schedule confirmation pending" : o.status === "Awaiting payment" ? "Awaiting payment" : "Seva scheduled"}</strong><p>${esc(date(o.date))}</p></div></li><li class="${done ? "done" : ""}"><span class="timeline-dot">${icon(done ? "check" : "temple")}</span><div><strong>${done ? "Seva performed" : "Seva to be performed"}</strong><p>${done ? esc(date(o.date)) + " · Completed at " + esc(o.completedAt || "10:30 AM") : "Planned for " + esc(date(o.date)) + ". Updates will appear here after the seva."}</p></div></li></ol>`;
   }
   function instructions(o) {
-    if (o.name.includes("Gajalakshmi"))
-      return `<details class="details-block"><summary>${icon("info")}Seva instructions${icon("down", "chevron")}</summary><div class="details-content">Instructions will appear here once confirmed by the temple.</div></details>`;
-    return `<details class="details-block"><summary>${icon("info")}Seva instructions${icon("down", "chevron")}</summary><div class="details-content">Light a diya at home on the day of seva.<br>Chant “Om Hanumate Namah” 108 times.<br>Choose sattvic food and avoid alcohol.</div></details>`;
+    return `<details class="details-block"><summary>${icon("info")}Seva instructions${icon("down", "chevron")}</summary><div class="details-content">Instructions will appear here once confirmed by the temple.</div></details>`;
   }
   function assetSections(o) {
     const performed = o.status === "Performed";
-    if (!performed) return "";
-    return `<section class="detail-section"><h2>Certificate and videos</h2>${o.certificate === "Preparing" && !o.videos ? notice("Your seva has been performed", "Your certificate and seva videos are being prepared. They will be available within 48 hours of completion.", "", "clock") : ""}<div class="card"><div class="asset-card"><span class="asset-icon">${icon("certificate")}</span><div><h3>Seva certificate</h3>${badge(o.certificate === "Ready" ? "Certificate ready" : "Preparing", o.certificate === "Ready" ? "green" : "", o.certificate === "Ready" ? "check" : "clock")}<p class="spaced">${o.certificate === "Ready" ? "Your certificate for this performed date." : "Available within 48 hours of completion."}</p></div></div>${o.certificate === "Ready" ? button("View Certificate", `certificate/${o.id}`, "secondary") : ""}</div><div class="card"><div class="asset-card"><span class="asset-icon">${icon("video")}</span><div><h3>Seva videos</h3>${badge(o.videos ? `${o.videos} videos ready` : o.overdue ? "Taking longer than expected" : "Preparing", o.videos ? "green" : o.overdue ? "red" : "", o.videos ? "check" : "clock")}<p class="spaced">${o.videos ? "Watch, download and share each video." : o.overdue ? "More than 48 hours have passed since completion. Contact support for an update." : "Available within 48 hours of completion."}</p></div></div>${o.videos ? button("Watch Videos", `videos/${o.id}`, "", "play") : o.overdue ? button("Contact Support", `support/${o.ref}`, "secondary", "chat") : ""}</div></section>`;
+    if (o.status === "Discontinued") return "";
+    if (!performed)
+      return `<section class="detail-section"><h2>Certificate and videos</h2><div class="card"><div class="asset-card"><span class="asset-icon">${icon("certificate")}</span><div><h3>Seva certificate</h3>${badge("After the seva", "", "clock")}<p class="spaced">You’ll get your certificate once the seva is completed.</p></div></div></div><div class="card"><div class="asset-card"><span class="asset-icon">${icon("video")}</span><div><h3>Seva videos</h3>${badge("After the seva", "", "clock")}<p class="spaced">You’ll get your seva videos once the seva is completed.</p></div></div></div></section>`;
+    return `<section class="detail-section"><h2>Certificate and videos</h2>${o.certificate === "Preparing" && !o.videos ? notice("Your seva has been performed", "Your certificate and seva videos are being prepared. They will be available within 48 hours of completion.", "", "clock") : ""}<div class="card"><div class="asset-card"><span class="asset-icon">${icon("certificate")}</span><div><h3>Seva certificate</h3>${badge(o.certificate === "Ready" ? "Certificate ready" : "Preparing", o.certificate === "Ready" ? "green" : "", o.certificate === "Ready" ? "check" : "clock")}<p class="spaced">${o.certificate === "Ready" ? "Your certificate for this performed date." : "Available within 48 hours of completion."}</p></div></div>${o.certificate === "Ready" ? certificatePreview(o) + assetButtons(o, "certificate") : ""}</div><div class="card"><div class="asset-card"><span class="asset-icon">${icon("video")}</span><div><h3>Seva videos</h3>${badge(o.videos ? `${o.videos} videos ready` : o.overdue ? "Taking longer than expected" : "Preparing", o.videos ? "green" : o.overdue ? "red" : "", o.videos ? "check" : "clock")}<p class="spaced">${o.videos ? "Watch, download and share each video." : o.overdue ? "More than 48 hours have passed since completion. Contact support for an update." : "Available within 48 hours of completion."}</p></div></div>${o.videos ? videoBlocks(o) : o.overdue ? button("Contact Support", `support/${o.ref}`, "secondary", "chat") : ""}</div></section>`;
   }
   function bill(o) {
     if (o.status === "Discontinued")
       return `<div class="card"><p class="small muted">No payment was collected for this discontinued occurrence.</p></div>`;
-    return `<details class="details-block"><summary>${icon("receipt")}Bill details · ₹${o.amount}${icon("down", "chevron")}</summary><div class="details-content"><div class="data-rows">${row("Offering", o.offering)}${row("For", o.beneficiary, o.gotra + " gotra")}${row("Seva date", date(o.date))}${row("Amount paid", `₹${o.amount}`, o.intro ? "Introductory price" : "")}${row("Reference", o.ref)}</div></div></details>`;
+    return `<details class="details-block"><summary>${icon("receipt")}Bill details · ₹${o.amount}${icon("down", "chevron")}</summary><div class="details-content"><div class="data-rows">${row("Offering", o.offering)}${row("For", o.beneficiary)}${row("Seva date", date(o.date))}${row("Amount paid", `₹${o.amount}`, o.intro ? "Introductory price" : "")}${row("Reference", o.ref)}</div></div></details>`;
   }
   function rating(o) {
     if (o.status !== "Performed") return "";
@@ -204,6 +273,7 @@
     page,
     identity,
     beneficiary,
+    daanItems,
     progress,
     paymentBadge,
     planCard,
@@ -216,6 +286,13 @@
     timeline,
     instructions,
     assetSections,
+    certificateSvg,
+    posterSvg,
+    certificatePreview,
+    videoThumb,
+    assetButtons,
+    videoBlocks,
+    sampleSwitch,
     bill,
     rating,
   });
