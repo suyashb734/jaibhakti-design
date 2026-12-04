@@ -13,6 +13,8 @@
     notice,
     action,
     button,
+    getPlan,
+    date,
   } = window.JBDesign;
 
   function detailsPage(variant = "") {
@@ -75,7 +77,50 @@
     );
   }
 
+  /* Resume flow (sample): Package -> Payment -> Success, entered from a cancelled or failed booking. */
+  const CLOCK = "2026-12-04";
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  function nextSevaDate(schedule) {
+    const wd = DAYS.findIndex((d) => (schedule || "").includes(d));
+    if (wd < 0) return CLOCK;
+    const d = new Date(CLOCK + "T00:00:00Z");
+    do d.setUTCDate(d.getUTCDate() + 1);
+    while (d.getUTCDay() !== wd);
+    return d.toISOString().slice(0, 10);
+  }
+  function resumePackages(p) {
+    const r = p.regular || 101,
+      mk = (key, label, weeks, factor, tag) => {
+        const price = Math.round(r * factor);
+        return { key, label, weeks, price, total: price * weeks, save: r * weeks - price * weeks, tag };
+      };
+    return [mk("1w", "Weekly", 1, 1, "Basic"), mk("4w", "4 Weeks Plan", 4, 0.8, "Most Chosen"), mk("8w", "8 Weeks Plan", 8, 0.67, "Best Value")];
+  }
+  const stepper = (cur) =>
+    `<ol class="stepper" aria-label="Steps">${["Details", "Package", "Payment", "Success"].map((l, i) => `<li class="${i + 1 < cur ? "done" : i + 1 === cur ? "current" : ""}"><span>${i + 1 < cur ? icon("check") : i + 1}</span><small>${l}</small></li>`).join("")}</ol>`;
+  const UPI = [["gpay", "G", "Google Pay", "#4a6fd0"], ["phonepe", "Pe", "PhonePe", "#5a2d91"], ["paytm", "Pt", "Paytm", "#2f5f8a"], ["bhim", "B", "BHIM", "#3f7a52"], ["other", "···", "Other UPI apps", "#85572a"]];
+  function resumePage(step, planId) {
+    const p = getPlan(planId),
+      pk = resumePackages(p),
+      sel = pk.find((x) => x.key === (state.resumePlan || "4w")) || pk[1],
+      backTo = { N4: "occurrence/A0", N3: "occurrence/U4" }[planId] || "bookings/nirantar";
+    if (step === "payment") {
+      const upi = state.upi || "gpay";
+      return page(
+        "Payment",
+        `${stepper(3)}<div class="card"><div class="identity"><span class="pkg-icon">${icon("temple")}</span><div class="identity-content"><h3>${esc(p.items || p.name)} (${esc(sel.label)})</h3></div></div><p class="schedule">${icon("temple")}${esc(p.temple)}</p><p class="schedule">${icon("calendar")}Next Daan Seva ${esc(date(nextSevaDate(p.schedule)))}</p><div class="review-amount"><span>Pay today</span><strong>₹${sel.total}</strong></div></div><div class="card"><h2 class="subheading" style="font-size:16px">Pay with UPI</h2><div class="upi-list" role="radiogroup">${UPI.map(([k, i, l, col]) => `<button type="button" class="upi-row ${k === upi ? "on" : ""}" role="radio" aria-checked="${k === upi}" data-action="pick-upi" data-value="${k}"><span class="upi-badge" style="background:${col}">${i}</span><strong>${l}</strong><span class="radio"></span></button>`).join("")}</div></div><p class="secure-note">${icon("shield")}<span><b>Safe &amp; Secure.</b> Cancel anytime.</span></p>`,
+        { back: `resume/package/${planId}`, footer: `<div class="checkout-footer resume-footer solo">${button("Pay Dakshina", "payment/success", "shimmer", "arrow")}</div>` },
+      );
+    }
+    return page(
+      "Choose your seva",
+      `${stepper(2)}${pk.map((x) => `<button type="button" class="pkg ${x.key === sel.key ? "on" : ""}" role="radio" aria-checked="${x.key === sel.key}" data-action="pick-package" data-value="${x.key}"><span class="pkg-tag">${x.tag}</span><span class="pkg-head"><span class="pkg-icon">${icon("temple")}</span><strong>${esc(p.items || p.name)} (${esc(x.label)})</strong><span class="radio"></span></span><span class="pkg-boxes"><span><small>Per seva</small><b>₹${x.price}</b></span><span><small>${x.weeks === 1 ? "Billed every week" : `Billed together for ${x.weeks} weeks`}</small><b>₹${x.total}</b></span></span>${x.save > 0 ? `<span class="pkg-save">Save ₹${x.save} over ${x.weeks} weeks</span>` : ""}</button>`).join("")}`,
+      { back: backTo, footer: `<div class="checkout-footer resume-footer"><strong>₹${sel.total} today</strong>${button("Pay Dakshina", `resume/payment/${planId}`, "shimmer compact", "arrow")}</div>` },
+    );
+  }
+
   Object.assign(window.JBDesign, {
+    resumePage,
     detailsPage,
     reviewPage,
     paymentPage,

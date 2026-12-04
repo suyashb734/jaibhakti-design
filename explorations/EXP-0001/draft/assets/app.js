@@ -26,6 +26,7 @@
     paymentPage,
     cadencePage,
     supportPage,
+    resumePage,
     esc,
   } = window.JBDesign;
   const app = document.getElementById("app");
@@ -86,6 +87,7 @@
       output = bookings(id || "nirantar", kind);
     else if (kind === "components") output = cadencePage(id === "long-names");
     else if (kind === "support") output = supportPage(id);
+    else if (kind === "resume") output = resumePage(id, owner);
     else output = home();
     app.innerHTML = output;
     app.dataset.route = currentRoute;
@@ -227,6 +229,14 @@
     }
     if (a === "bar-style") {
       state.barStyle = el.dataset.value;
+      render({ preserveScroll: true });
+    }
+    if (a === "pick-package") {
+      state.resumePlan = el.dataset.value;
+      render({ preserveScroll: true });
+    }
+    if (a === "pick-upi") {
+      state.upi = el.dataset.value;
       render({ preserveScroll: true });
     }
     if (a === "older") {

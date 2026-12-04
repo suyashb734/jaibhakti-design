@@ -104,27 +104,16 @@
   }
   const PLAN_TARGET = { N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4", N4: "occurrence/A0", N5: "occurrence/U5" };
   const daanItems = (p) => (p.items ? `<p class="offering">${esc(p.items)}</p>` : "");
-  function progress(p, animate = false) {
+  function progress(p, animate = false, { heading = true } = {}) {
     // Never reaches 100%: 30% after the 1st seva, 40% after the 2nd, 50% after the 3rd, then slower and slower.
     const n = p.completed || 0;
     const pct = n <= 0 ? 0 : n === 1 ? 30 : n === 2 ? 40 : n === 3 ? 50 : 95 - 45 * Math.pow(0.8, n - 3);
     const r = Math.round(pct),
       w = pct.toFixed(1),
       alertPlan = animate && ["Cancelled", "Inactive", "Payment retrying"].includes(p.status),
-      tone = alertPlan ? "red" : pct < 35 ? "orange" : pct < 55 ? "gold" : "green",
-      st = ((window.JBDesign.state || {}).barStyle) || "classic",
-      styles = [["classic", "Classic"], ["striped", "Striped"], ["bubble", "Bubble"], ["chunky", "Chunky"], ["steps", "Steps"]],
-      sw = `<p class="sample-switch bar-switch">Bar style: ${styles.map(([k, l]) => (k === st ? `<strong>${l}</strong>` : `<button type="button" class="link-btn" data-action="bar-style" data-value="${k}">${l}</button>`)).join(" · ")}</p>`,
-      num = `<span data-count="${r}">${r}%</span>`,
-      aria = `role="progressbar" aria-label="Daan Seva progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r}"`,
-      fill = `<div class="progress-fill" style="--w:${w}%"></div>`;
-    let bar;
-    if (st === "striped") bar = `<div class="bar-row"><div class="progress-track striped" ${aria}>${fill}</div><span class="bar-pct">${num}</span></div>`;
-    else if (st === "bubble") bar = `<div class="bubble-wrap"><span class="bubble" style="--w:${w}%">${num}</span><div class="progress-track thick" ${aria}>${fill}</div></div>`;
-    else if (st === "chunky") bar = `<div class="progress-track chunky" ${aria}><div class="progress-fill" style="--w:${w}%"><span class="in-pct">${num}</span></div></div>`;
-    else if (st === "steps") bar = `<div class="steps-wrap"><span class="bubble" style="--w:${w}%">${num}</span><div class="steps-track" ${aria}><span class="steps-line">${fill}</span>${[0, 25, 50, 75, 100].map((x) => `<b class="step-dot${pct >= x ? " on" : ""}" style="left:${x}%;--d:${(x / 100) * 0.7}s"></b>`).join("")}</div></div>`;
-    else bar = `<div class="progress-track" ${aria}>${fill}</div><p class="progress-copy">${num}</p>`;
-    return `<div class="progress-wrap${animate ? " run" : ""}${alertPlan ? " attention" : ""} tone-${tone} style-${st}">${sw}<div class="progress-heading"><strong>Your Daan Seva progress</strong></div>${bar}</div>`;
+      tone = alertPlan ? "red" : pct < 35 ? "g1" : pct < 45 ? "g2" : pct < 55 ? "g3" : "g4",
+      aria = `role="progressbar" aria-label="Daan Seva progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r}"`;
+    return `<div class="progress-wrap${animate ? " run" : ""}${alertPlan ? " attention" : ""} tone-${tone} style-striped">${heading ? `<div class="progress-heading"><strong>Your Daan Seva progress</strong></div>` : ""}<div class="bar-row"><div class="progress-track striped" ${aria}><div class="progress-fill" style="--w:${w}%"></div></div><span class="bar-pct"><span data-count="${r}">${r}%</span></span></div></div>`;
   }
   function paymentBadge(p) {
     return badge(
@@ -183,8 +172,8 @@
     items.sort((a, b) => a.date.localeCompare(b.date));
     const pl = window.JBDesign.getPlan(o.parent),
       alertRail = ["Cancelled", "Inactive", "Payment retrying"].includes(pl.status),
-      endPill = pl.status === "Cancelled" ? `<span class="date-pill end"><span>AutoPay</span><small>${icon("close")}Cancelled</small></span>` : "";
-    return `<div class="section-title" style="margin-top:0"><span class="micro muted">Seva dates</span><span class="rail-links"><a href="#history/${esc(o.parent)}">View seva history</a></span></div><nav class="date-rail${alertRail ? " alert" : ""}" aria-label="Seva dates">${items.map((i) => `<a href="#occurrence/${esc(i.id)}" class="date-pill ${i.status === "Performed" ? "done" : i.status === "Discontinued" ? "failed" : ""}" ${i.date === o.date ? 'aria-current="date"' : ""} aria-label="${esc(date(i.date))}, ${esc(i.status)}${i.date === o.date ? ", selected" : ""}">${esc(shortDate(i.date))}<small>${icon(i.status === "Performed" ? "check" : i.status === "Discontinued" ? "close" : "calendar")}${i.status === "Performed" ? "Performed" : esc(i.status)}</small></a>`).join("")}${endPill}</nav>`;
+      endPill = pl.status === "Cancelled" ? `<span class="date-pill end alert"><span>AutoPay</span><small>${icon("close")}Cancelled</small></span>` : "";
+    return `<h2 class="rail-heading">Your progress</h2><nav class="date-rail" aria-label="Seva dates">${items.map((i) => `<a href="#occurrence/${esc(i.id)}" class="date-pill ${i.status === "Performed" ? "done" : i.status === "Discontinued" ? "failed" : ""}${alertRail && ["Discontinued", "Awaiting payment"].includes(i.status) ? " alert" : ""}" ${i.date === o.date ? 'aria-current="date"' : ""} aria-label="${esc(date(i.date))}, ${esc(i.status)}${i.date === o.date ? ", selected" : ""}">${esc(shortDate(i.date))}<small>${icon(i.status === "Performed" ? "check" : i.status === "Discontinued" ? "close" : "calendar")}${i.status === "Performed" ? "Performed" : esc(i.status)}</small></a>`).join("")}${endPill}</nav><p class="rail-history"><a href="#history/${esc(o.parent)}">View seva history</a></p>`;
   }
   function certificateSvg(o, standalone = false) {
     const land = o.orient === "landscape";
