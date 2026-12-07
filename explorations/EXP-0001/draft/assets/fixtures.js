@@ -595,6 +595,11 @@
   function getOccurrence(id) {
     if (occurrences[id]) return occurrences[id];
     if (caseOcc[id]) return caseOcc[id];
+    const px = id.match(/^(N\d+)-X$/);
+    if (px && plans[px[1]] && plans[px[1]].cancelNext) {
+      const p = plans[px[1]];
+      return { id, ref: p.ref, parent: p.id, name: p.name, temple: p.temple, beneficiary: p.beneficiary, gotra: "", date: p.cancelNext, status: "Paused", paused: true, offering: p.items, amount: p.regular, certificate: null, videos: 0 };
+    }
     if (id.startsWith("LM-"))
       return (
         historyItems("milestone").find((o) => o.id === id) || occurrences.C1

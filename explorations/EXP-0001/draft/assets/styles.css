@@ -2097,3 +2097,9 @@ h1[tabindex="-1"]:focus {
 .support-foot p{margin:0 0 8px;font-size:12px;color:var(--muted)}
 .support-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--brown);text-decoration:none;border:1px solid #e7c9a2;border-radius:999px;padding:8px 16px;background:#fff}
 .support-link svg{width:16px;height:16px}
+
+
+/* ===== Round 23: missed / paused date = plain gray box with spaced (dashed) edge ===== */
+.date-pill.missed{background:#f1efec;background-image:none;border:1.5px dashed #a79f94;color:#6f685f}
+.date-pill.missed[aria-current="date"]{background:#6f685f;border-color:#6f685f;border-style:solid;color:#fff}
+
