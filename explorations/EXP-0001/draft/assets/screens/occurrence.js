@@ -32,6 +32,8 @@
     const p = plans[o.parent];
     if (!p || !p.gen || !(p.cycle > 1)) return "";
     const n = p.cycle;
+    if (p.status === "Cancelled")
+      return notice(`${n}-week mandate · Paid for ${n} weeks`, `Your paid seva dates from <b>${formatted(p.paidFrom)}</b> to <b>${formatted(p.paidTo)}</b> will still be performed. Since AutoPay is cancelled, the next ${n}-week payment will not be collected.`, "green", "check");
     if (p.status === "Active")
       return notice(`${n}-week mandate · Paid for ${n} weeks`, `Your seva dates from <b>${formatted(p.paidFrom)}</b> to <b>${formatted(p.paidTo)}</b> are already paid and scheduled. Your next ${n}-week payment is on <b>${formatted(p.nextPay)}</b>.`, "green", "check");
     if (p.status === "Payment pending")
