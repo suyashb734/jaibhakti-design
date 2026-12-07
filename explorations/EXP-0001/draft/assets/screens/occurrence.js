@@ -27,15 +27,21 @@
     planLabel,
   } = window.JBDesign;
 
+  const dayAfter = (iso) => {
+    const d = new Date(iso + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+  };
+
   // Explains a 4-week or 8-week mandate on the seva date page.
   function cycleNote(o) {
     const p = plans[o.parent];
     if (!p || !p.gen || !(p.cycle > 1)) return "";
     const n = p.cycle;
-    if (p.status === "Cancelled")
-      return notice(`${n}-week mandate · Paid for ${n} weeks`, `Your paid seva dates from <b>${formatted(p.paidFrom)}</b> to <b>${formatted(p.paidTo)}</b> will still be performed. Since AutoPay is cancelled, the next ${n}-week payment will not be collected.`, "green", "check");
-    if (p.status === "Active")
-      return notice(`${n}-week mandate · Paid for ${n} weeks`, `Your seva dates from <b>${formatted(p.paidFrom)}</b> to <b>${formatted(p.paidTo)}</b> are already paid and scheduled. Your next ${n}-week payment is on <b>${formatted(p.nextPay)}</b>.`, "green", "check");
+    const green = notice(`${n}-week mandate`, `Your seva dates from <b>${formatted(p.paidFrom)}</b> till <b>${formatted(p.paidTo)}</b> are scheduled.`, "green", "check");
+    if (p.autopayCancelled)
+      return green + notice("AutoPay cancelled", `AutoPay is cancelled from <b>${formatted(dayAfter(p.paidTo))}</b>. Your scheduled sevas till <b>${formatted(p.paidTo)}</b> will still be performed, and no further payment will be collected.`, "red", "alert");
+    if (p.status === "Active") return green;
     if (p.status === "Payment pending")
       return notice("Weekly payment pending", "Pay to continue your weekly seva. Once paid, your upcoming dates will be shown here.", "red", "alert");
     return notice("Your payment is being retried", `We could not collect your payment. We will retry until <b>${formatted(p.retryEnd)}</b>.`, "red", "alert");
@@ -65,7 +71,7 @@
       );
     return page(
       "Daan Seva Details",
-      `${dateRail(o)}${o.parent ? `<div class="rail-progress">${progress(getPlan(o.parent), true, { heading: false })}</div>` : ""}${o.parent && ["Cancelled", "Payment retrying", "Payment pending"].includes((plans[o.parent] || {}).status) ? `<div class="resume-row">${button("Resume Seva", `resume/package/${o.parent}`, "shimmer", "repeat")}</div>` : ""}<section class="detail-hero"><div class="type-row"><span class="type-label">${o.parent ? planLabel(plans[o.parent] || { cadence: "Weekly" }) : "One time"}</span>${badge(o.status, o.status === "Performed" ? "green" : o.status === "Discontinued" ? "red" : "")}</div>${identity(o, { large: true })}${beneficiary(o)}<p class="occurrence-date">${esc(date(o.date))}</p><p class="booking-id">Booking Id: ${esc(o.ref)}</p></section>${cycleNote(o)}${retryNote(o)}${plans[o.parent] && plans[o.parent].status === "Cancelled" ? notice("AutoPay cancelled", "AutoPay was cancelled in your UPI app. Your past seva records and evidence remain available.", "red", "alert")  : ""}${o.status === "Discontinued" ? notice("This date was not performed", "A successful payment retry will register the next eligible seva. This missed occurrence will remain discontinued.", "red", "alert") : ""}<section class="detail-section"><h2>Seva progress</h2>${timeline(o)}</section>${o.status !== "Discontinued" ? instructions(o) : ""}${(plans[o.parent] || {}).status === "Payment retrying" && o.status !== "Performed" ? "" : assetSections(o)}${rating(o)}${beneficiarySection(o)}${support(o.ref)}`,
+      `${dateRail(o)}${o.parent ? `<div class="rail-progress">${progress(getPlan(o.parent), true, { heading: false })}</div>` : ""}${o.parent && (["Cancelled", "Payment retrying", "Payment pending"].includes((plans[o.parent] || {}).status) || (plans[o.parent] || {}).autopayCancelled) ? `<div class="resume-row">${button("Resume Seva", `resume/package/${o.parent}`, "shimmer", "repeat")}</div>` : ""}<section class="detail-hero"><div class="type-row"><span class="type-label">${o.parent ? planLabel(plans[o.parent] || { cadence: "Weekly" }) : "One time"}</span>${badge(o.status, o.status === "Performed" ? "green" : o.status === "Discontinued" ? "red" : "")}</div>${identity(o, { large: true })}${beneficiary(o)}<p class="occurrence-date">${esc(date(o.date))}</p><p class="booking-id">Booking Id: ${esc(o.ref)}</p></section>${cycleNote(o)}${retryNote(o)}${plans[o.parent] && plans[o.parent].status === "Cancelled" ? notice("AutoPay cancelled", "AutoPay was cancelled in your UPI app. Your past seva records and evidence remain available.", "red", "alert")  : ""}${o.status === "Discontinued" ? notice("This date was not performed", "A successful payment retry will register the next eligible seva. This missed occurrence will remain discontinued.", "red", "alert") : ""}<section class="detail-section"><h2>Seva progress</h2>${timeline(o)}</section>${o.status !== "Discontinued" ? instructions(o) : ""}${(plans[o.parent] || {}).status === "Payment retrying" && o.status !== "Performed" ? "" : assetSections(o)}${rating(o)}${beneficiarySection(o)}${support(o.ref)}`,
       {
         back:
           "bookings/" +

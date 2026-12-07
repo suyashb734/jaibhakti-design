@@ -183,9 +183,12 @@
     items.push(o);
     // A cancelled weekly seva keeps its next date as a "Paused" box that opens the continue page.
     if (pl.status === "Cancelled" && !pl.gen && pl.cancelNext && o.date !== pl.cancelNext) items.push(window.JBDesign.getOccurrence(`${pl.id}-X`));
+    // Keep the retrying date in the strip when a performed date is opened.
+    const target = (PLAN_TARGET[pl.id] || "").split("/")[1];
+    if (pl.status === "Payment retrying" && !pl.gen && target && !items.some((i) => i.id === target)) items.push(window.JBDesign.getOccurrence(target));
     items.sort((a, b) => a.date.localeCompare(b.date));
     const retrying = pl.status === "Payment retrying",
-      endPill = pl.status === "Cancelled" && pl.gen && pl.cancelNext ? `<span class="date-pill end missed">${esc(shortDate(pl.cancelNext))}<small>${icon("clock")}Paused</small></span>` : "",
+      endPill = pl.autopayCancelled && pl.gen && pl.cancelNext ? `<span class="date-pill end missed">${esc(shortDate(pl.cancelNext))}<small>${icon("clock")}Paused</small></span>` : "",
       cls = (i) => (i.status === "Performed" ? "done" : ["Discontinued", "Paused"].includes(i.status) ? "missed" : i.status === "Payment pending" ? "alert" : ""),
       label = (i) => (i.status === "Discontinued" ? "Missed" : i.status === "Awaiting payment" && retrying ? "Retrying" : i.status),
       ico = (i) => (i.status === "Performed" ? "check" : i.status === "Paused" ? "clock" : ["Discontinued", "Payment pending"].includes(i.status) ? "close" : i.status === "Awaiting payment" && retrying ? "repeat" : "calendar");
