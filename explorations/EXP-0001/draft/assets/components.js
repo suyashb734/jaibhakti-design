@@ -102,7 +102,7 @@
   function beneficiary(p) {
     return `<div class="beneficiary"><strong>For ${esc(p.beneficiary)}</strong></div>`;
   }
-  const PLAN_TARGET = { N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4", N4: "occurrence/N4-X", N5: "occurrence/U5", N6: "occurrence/N6-F0", N7: "occurrence/N7-F0", N8: "occurrence/N8-F0", N9: "occurrence/N9-F0", N10: "occurrence/N10-F0", N11: "occurrence/N11-F0", N12: "occurrence/N12-F0", N13: "occurrence/N13-F0" };
+  const PLAN_TARGET = { N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4", N4: "occurrence/N4-X", N5: "occurrence/U5", N6: "occurrence/N6-F0", N7: "occurrence/N7-F0", N8: "occurrence/N8-F0", N9: "occurrence/N9-F0", N12: "occurrence/N12-F0", N13: "occurrence/N13-F0" };
   const NEEDS_ACTION = ["Cancelled", "Inactive", "Payment retrying", "Payment pending"];
   // Tag on cards and pages: always the plain cadence ("Weekly" / "Monthly"). 4-week / 8-week is explained only inside the green box.
   const planLabel = (p) => p.cadence;

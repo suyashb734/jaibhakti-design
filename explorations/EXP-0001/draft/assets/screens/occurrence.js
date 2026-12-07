@@ -42,9 +42,10 @@
     if (p.autopayCancelled)
       return green + notice("AutoPay cancelled", `AutoPay is cancelled from <b>${formatted(dayAfter(p.paidTo))}</b>. Your scheduled sevas till <b>${formatted(p.paidTo)}</b> will still be performed, and no further payment will be collected.`, "red", "alert");
     if (p.status === "Active") return green;
+    const mandate = notice(`${n}-week mandate`, `Your last ${n} weeks are complete.`, "green", "check");
     if (p.status === "Payment pending")
-      return notice("Weekly payment pending", "Pay to continue your weekly seva. Once paid, your upcoming dates will be shown here.", "red", "alert");
-    return notice("Your payment is being retried", `We could not collect your payment. We will retry until <b>${formatted(p.retryEnd)}</b>.`, "red", "alert");
+      return mandate + notice("Weekly payment pending", "Pay to continue your weekly seva. Once paid, your upcoming dates will be shown here.", "red", "alert");
+    return mandate + notice("Your payment is being retried", `We could not collect your payment. We will retry until <b>${formatted(p.retryEnd)}</b>.`, "red", "alert");
   }
 
   function beneficiarySection(o) {
