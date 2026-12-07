@@ -40,7 +40,7 @@
     const n = p.cycle;
     const green = !p.paidFrom ? "" : notice(`${n}-week mandate`, `Your seva dates from <b>${formatted(p.paidFrom)}</b> till <b>${formatted(p.paidTo)}</b> are scheduled.`, "green", "check");
     if (p.autopayCancelled)
-      return green + notice("AutoPay cancelled", `AutoPay is cancelled from <b>${formatted(dayAfter(p.paidTo))}</b>. Your scheduled sevas till <b>${formatted(p.paidTo)}</b> will still be performed, and no further payment will be collected.`, "red", "alert");
+      return green + (o.date !== p.paidTo ? "" : notice("AutoPay cancelled", `AutoPay is cancelled from <b>${formatted(dayAfter(p.paidTo))}</b>. Your scheduled sevas till <b>${formatted(p.paidTo)}</b> will still be performed, and no further payment will be collected.`, "red", "alert"));
     if (p.status === "Active") return green;
     const mandate = notice(`${n}-week mandate`, `Your last ${n} weeks are complete.`, "green", "check");
     if (p.status === "Payment pending")

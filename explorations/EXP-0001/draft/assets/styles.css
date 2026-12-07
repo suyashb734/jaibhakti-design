@@ -2103,3 +2103,6 @@ h1[tabindex="-1"]:focus {
 .date-pill.missed{background:#f1efec;background-image:none;border:1.5px dashed #a79f94;color:#6f685f}
 .date-pill.missed[aria-current="date"]{background:#6f685f;border-color:#6f685f;border-style:solid;color:#fff}
 
+/* ===== Round 27: Resume Seva button uses the same shade as the Book Seva button (shimmer stays) ===== */
+.resume-row .button.shimmer{background:var(--jb-cta);color:var(--jb-cta-ink);box-shadow:none}
+
