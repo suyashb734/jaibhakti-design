@@ -2128,3 +2128,7 @@ article.card > .button{margin-top:14px}
 /* one plain line instead of the green box */
 .paid-line{margin:14px 0;font-size:12px;color:var(--muted)}
 
+/* ===== Round 29: seva page card — name bold, date and Booking Id normal ===== */
+.detail-hero .beneficiary strong{font-weight:700}
+.detail-hero .occurrence-date,.detail-hero .booking-id{font-weight:400}
+

@@ -58,7 +58,7 @@
   function retryNote(o) {
     const p = plans[o.parent];
     if (!p || p.gen || p.status !== "Payment retrying") return "";
-    return notice("Your payment is being retried", `The seva on 9 November was discontinued because payment was unsuccessful. We will retry until <b>${formatted(p.retryEnd)}</b> for the next eligible seva.`, "red", "alert");
+    return notice("Your payment is being retried", `We could not collect your payment. We will retry until <b>${formatted(p.retryEnd)}</b>.`, "red", "alert");
   }
 
   function occurrenceDetail(id) {

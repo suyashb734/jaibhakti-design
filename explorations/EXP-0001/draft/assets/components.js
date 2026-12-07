@@ -182,6 +182,8 @@
     const pl = window.JBDesign.getPlan(o.parent);
     let items = historyItems(o.parent).slice().reverse();
     items = items.filter((i) => i.date !== o.date);
+    // While payment is being retried, the missed date is not shown: only the Retrying date follows the performed ones.
+    if (pl.status === "Payment retrying") items = items.filter((i) => i.status !== "Discontinued");
     items.push(o);
     // A cancelled weekly seva keeps its next date as a "Paused" box that opens the continue page.
     if (pl.status === "Cancelled" && !pl.gen && pl.cancelNext && o.date !== pl.cancelNext) items.push(window.JBDesign.getOccurrence(`${pl.id}-X`));
