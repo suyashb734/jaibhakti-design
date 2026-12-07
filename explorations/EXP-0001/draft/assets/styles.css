@@ -2155,3 +2155,12 @@ article.card > .button{margin-top:14px}
 .pass-actions .button{margin:0;width:auto}
 .pass-empty{text-align:center;color:var(--muted);font-size:13px;padding:24px 0}
 
+
+/* ===== Round 31: solid progress bar, light green -> dark green as the percentage grows (no stripes) ===== */
+.progress-wrap:not(.tone-red) .progress-track.striped .progress-fill{
+  background:linear-gradient(90deg,#a8dcbc,#0f6a43);
+  background-size:calc(10000% / var(--p,100)) 100%;
+  background-repeat:no-repeat;
+}
+.progress-wrap.tone-red .progress-track.striped .progress-fill{background:var(--bar)}
+
