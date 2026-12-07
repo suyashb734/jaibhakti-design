@@ -27,6 +27,7 @@
     close: '<path d="m6 6 12 12M18 6 6 18"/>',
     temple:
       '<path d="M4 21h16M5 18h14M6 8h12L12 3 6 8ZM8 11v7m4-7v7m4-7v7M12 3V1m0 0h4"/>',
+    passbook: '<path d="M6 4h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6zM6 4v16M10 9h5M10 13h5"/>',
     receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 7h6M9 11h6M9 15h3"/>',
     repeat:
       '<path d="m17 2 4 4-4 4M3 10V8a2 2 0 0 1 2-2h16M7 22l-4-4 4-4m14 0v2a2 2 0 0 1-2 2H3"/>',

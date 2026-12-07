@@ -27,6 +27,7 @@
     cadencePage,
     supportPage,
     resumePage,
+    passbookPage,
     esc,
   } = window.JBDesign;
   const app = document.getElementById("app");
@@ -88,6 +89,7 @@
     else if (kind === "components") output = cadencePage(id === "long-names");
     else if (kind === "support") output = supportPage(id);
     else if (kind === "resume") output = resumePage(id, owner);
+    else if (kind === "passbook") output = passbookPage(id);
     else output = home();
     app.innerHTML = output;
     app.dataset.route = currentRoute;
