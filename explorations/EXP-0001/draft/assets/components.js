@@ -104,8 +104,8 @@
   }
   const PLAN_TARGET = { N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4", N4: "occurrence/A0", N5: "occurrence/U5", N6: "occurrence/N6-F0", N7: "occurrence/N7-F0", N8: "occurrence/N8-F0", N9: "occurrence/N9-F0", N10: "occurrence/N10-F0", N11: "occurrence/N11-F0" };
   const NEEDS_ACTION = ["Cancelled", "Inactive", "Payment retrying", "Payment pending"];
-  // Tells the user which kind of mandate this is.
-  const planLabel = (p) => (p.cycle === 1 ? "Weekly mandate" : p.cycle ? `${p.cycle}-week mandate` : p.cadence);
+  // Tag on cards and pages: always the plain cadence ("Weekly" / "Monthly"). 4-week / 8-week is explained only inside the green box.
+  const planLabel = (p) => p.cadence;
   const daanItems = (p) => (p.items ? `<p class="offering">${esc(p.items)}</p>` : "");
   function progress(p, animate = false, { heading = true } = {}) {
     // Never reaches 100%: 30% after the 1st seva, 40% after the 2nd, 50% after the 3rd, then slower and slower.
@@ -140,9 +140,9 @@
       n = p.cycle > 1 ? p.cycle : 0,
       alert =
         p.status === "Payment retrying"
-          ? notice("Payment retrying", n ? `We could not collect payment for your next ${n} weeks. We will retry until ${esc(formatted(p.retryEnd))}.` : `The 9 November seva was discontinued. We will retry until ${esc(formatted(p.retryEnd))} for the next eligible seva.`, "red", "alert")
+          ? notice("Payment retrying", n ? `We could not collect your payment. We will retry until ${esc(formatted(p.retryEnd))}.` : `The 9 November seva was discontinued. We will retry until ${esc(formatted(p.retryEnd))} for the next eligible seva.`, "red", "alert")
           : p.status === "Payment pending"
-            ? notice(`Next ${n} weeks not paid yet`, `Your last ${n} weeks are complete. Pay to continue.`, "red", "alert")
+            ? notice("Weekly payment pending", "Pay to continue your weekly seva.", "red", "alert")
             : "";
     return `<article class="card ${["Payment retrying", "Payment pending"].includes(p.status) ? "soft" : ""}" data-plan="${esc(p.id)}"><div class="card-top"><div class="type-row">${badge(planLabel(p), "brown")}${badge(p.schedule, "brown")}${p.status === "Cancelled" ? badge("AutoPay cancelled", "red", "alert") : ""}</div>${p.next ? `<div class="next-date"><span>Next seva</span><strong>${esc(nextLabel)}</strong></div>` : ""}</div>${identity(p)}${beneficiary(p)}<p class="booking-id">Booking Id: ${esc(p.ref)}</p>${progress(p)}${alert}${button(live ? "View Details" : "Restart Seva", live ? PLAN_TARGET[p.id] || `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
   }
@@ -173,7 +173,7 @@
     return `<a class="history-item" href="#occurrence/${esc(o.id)}" aria-label="${esc(date(o.date))}, ${esc(o.status)}, for ${esc(o.beneficiary)}"><span class="history-date"><strong>${Number(iso[2])}</strong>${mon}</span><span class="history-content"><strong>${esc(date(o.date))}</strong><span>For ${esc(o.beneficiary)}</span>${o.status === "Performed" ? `<span>Certificate ${o.certificate === "Ready" ? "ready" : "preparing"} · ${o.videos ? `${o.videos} videos` : "Videos preparing"}</span>` : o.status === "Discontinued" ? "<span>Payment unsuccessful</span>" : ""}</span>${badge(o.status, o.status === "Performed" ? "green" : o.status === "Discontinued" ? "red" : "")}${icon("arrow", "arrow")}</a>`;
   }
   function support() {
-    return `<section class="detail-section support-small"><h2>Contact us</h2><a class="text-link" href="https://jaibhakti.com/customer-support" target="_blank" rel="noopener">Customer Support</a></section>`;
+    return `<footer class="support-foot"><p>Need help with this booking?</p><a class="support-link" href="https://jaibhakti.com/customer-support" target="_blank" rel="noopener">Contact Customer Support</a></footer>`;
   }
   function dateRail(o) {
     if (!o.parent) return "";
