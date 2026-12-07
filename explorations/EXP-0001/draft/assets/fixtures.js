@@ -32,6 +32,7 @@
   const plans = {
     N1: {
       id: "N1",
+      cycle: 1,
       ref: "JB-N1042",
       name: RAHU.name,
       temple: RAHU.temple,
@@ -52,6 +53,7 @@
     },
     N2: {
       id: "N2",
+      cycle: 1,
       ref: "JB-N1043",
       name: GAJ.name,
       temple: GAJ.temple,
@@ -72,6 +74,7 @@
     },
     N3: {
       id: "N3",
+      cycle: 1,
       ref: "JB-N1044",
       name: TRI.name,
       temple: TRI.temple,
@@ -92,6 +95,8 @@
     },
     N4: {
       id: "N4",
+      cycle: 1,
+      cancelNext: "2026-11-06",
       ref: "JB-N1047",
       name: GAJ.name,
       temple: GAJ.temple,
@@ -416,6 +421,35 @@
       videos: 0,
     },
   };
+  /* Mandate cases (sample data): weekly = 1, 4-week and 8-week plans. Kept apart from `occurrences`
+     so the Completed tab and its counts stay as they were. */
+  const caseOcc = {};
+  const CASES = [
+    // [id, ref, seva, beneficiary, weekday, cycle, status, performed dates, upcoming dates, extras]
+    ["N6", "JB-N1051", TRI, "Neha Gupta", "Monday", 4, "Active", ["2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09"], ["2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07"], { paidFrom: "2026-11-16", paidTo: "2026-12-07", nextPay: "2026-12-12", charge: 151 }],
+    ["N7", "JB-N1052", RAHU, "Pooja Verma", "Saturday", 4, "Payment pending", ["2026-10-17", "2026-10-24", "2026-10-31", "2026-11-07"], ["2026-11-14"], { charge: 121 }],
+    ["N8", "JB-N1053", GAJ, "Ritu Malhotra", "Friday", 4, "Payment retrying", ["2026-10-16", "2026-10-23", "2026-10-30", "2026-11-06"], ["2026-11-13"], { retryEnd: "2026-11-19", charge: 101 }],
+    ["N9", "JB-N1054", GAJ, "Sunita Rao", "Friday", 8, "Active", ["2026-09-18", "2026-09-25", "2026-10-02", "2026-10-09", "2026-10-16", "2026-10-23", "2026-10-30", "2026-11-06"], ["2026-11-13", "2026-11-20", "2026-11-27", "2026-12-04", "2026-12-11", "2026-12-18", "2026-12-25", "2027-01-01"], { paidFrom: "2026-11-13", paidTo: "2027-01-01", nextPay: "2027-01-06", charge: 101 }],
+    ["N10", "JB-N1055", RAHU, "Rakesh Joshi", "Saturday", 8, "Payment pending", ["2026-09-19", "2026-09-26", "2026-10-03", "2026-10-10", "2026-10-17", "2026-10-24", "2026-10-31", "2026-11-07"], ["2026-11-14"], { charge: 121 }],
+    ["N11", "JB-N1056", TRI, "Ishita Rao", "Monday", 8, "Payment retrying", ["2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09"], ["2026-11-16"], { retryEnd: "2026-11-22", charge: 151 }],
+  ];
+  CASES.forEach(([id, ref, s, who, day, cycle, status, past, future, extra], k) => {
+    const mkOcc = (d, i, st) => ({
+      id: `${id}-${st === "Performed" ? "P" : "F"}${i}`,
+      ref: `JB-S${3000 + k * 20 + i + (st === "Performed" ? 0 : 10)}`,
+      parent: id, name: s.name, temple: s.temple, beneficiary: who, gotra: "", date: d, booked: d,
+      status: st, offering: s.items, amount: extra.charge, certificate: st === "Performed" ? "Ready" : null, videos: st === "Performed" ? 1 : 0,
+    });
+    past.forEach((d, i) => (caseOcc[`${id}-P${i}`] = mkOcc(d, i, "Performed")));
+    const first = { "Payment pending": "Payment pending", "Payment retrying": "Awaiting payment" }[status] || "Scheduled";
+    future.forEach((d, i) => (caseOcc[`${id}-F${i}`] = mkOcc(d, i, i === 0 ? first : "Scheduled")));
+    plans[id] = {
+      id, ref, name: s.name, temple: s.temple, items: s.items, beneficiary: who, cadence: "Weekly", schedule: `Every ${day}`,
+      cycle, gen: true, completed: past.length, target: 7, unit: "weeks", status, next: future[0],
+      registration: status === "Active" ? "Scheduled" : "Awaiting payment", regular: extra.charge, ...extra,
+    };
+  });
+  const caseList = (id) => Object.values(caseOcc).filter((o) => o.parent === id).sort((a, b) => b.date.localeCompare(a.date));
   const completed = Object.values(occurrences)
     .filter((o) => o.status === "Performed")
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -495,6 +529,7 @@
     return plans.N1;
   }
   function historyItems(id) {
+    if (plans[id] && plans[id].gen) return caseList(id);
     if (id === "milestone")
       return [
         ...historyItems("N1").map((o) => ({
@@ -557,6 +592,7 @@
   }
   function getOccurrence(id) {
     if (occurrences[id]) return occurrences[id];
+    if (caseOcc[id]) return caseOcc[id];
     if (id.startsWith("LM-"))
       return (
         historyItems("milestone").find((o) => o.id === id) || occurrences.C1

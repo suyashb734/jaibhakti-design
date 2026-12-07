@@ -102,8 +102,9 @@
   function resumePage(step, planId) {
     const p = getPlan(planId),
       pk = resumePackages(p),
-      sel = pk.find((x) => x.key === (state.resumePlan || "4w")) || pk[1],
-      backTo = { N4: "occurrence/A0", N3: "occurrence/U4" }[planId] || "bookings/nirantar";
+      own = { 1: "1w", 4: "4w", 8: "8w" }[p.cycle] || "4w",
+      sel = pk.find((x) => x.key === (state.resumeFor === planId && state.resumePlan ? state.resumePlan : own)) || pk[1],
+      backTo = window.JBDesign.PLAN_TARGET[planId] || "bookings/nirantar";
     if (step === "payment") {
       const upi = state.upi || "gpay";
       return page(

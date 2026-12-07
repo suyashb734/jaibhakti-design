@@ -2086,3 +2086,7 @@ h1[tabindex="-1"]:focus {
 /* filled look so the shimmer is visible */
 .button.shimmer{background:linear-gradient(135deg,#ff8a3d,#f26a1b);color:#fff;box-shadow:0 6px 16px rgba(242,106,27,.28)}
 .resume-footer.solo .button{max-width:none;width:100%}
+
+/* ===== Round 19: missed date (gray grid) in the date strip ===== */
+.date-pill.missed{background-color:#f4f2ef;background-image:linear-gradient(#dcd8d2 1px,transparent 1px),linear-gradient(90deg,#dcd8d2 1px,transparent 1px);background-size:10px 10px;border:1px solid #b7b0a6;color:#6f685f}
+.date-pill.missed[aria-current="date"]{background-image:none;background-color:#6f685f;border-color:#6f685f;color:#fff}

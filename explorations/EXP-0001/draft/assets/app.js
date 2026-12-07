@@ -227,12 +227,9 @@
           String(document.querySelector(".studio").classList.contains("open")),
         );
     }
-    if (a === "bar-style") {
-      state.barStyle = el.dataset.value;
-      render({ preserveScroll: true });
-    }
     if (a === "pick-package") {
       state.resumePlan = el.dataset.value;
+      state.resumeFor = location.hash.split("/")[2];
       render({ preserveScroll: true });
     }
     if (a === "pick-upi") {

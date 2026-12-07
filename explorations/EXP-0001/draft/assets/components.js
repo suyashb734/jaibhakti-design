@@ -102,7 +102,10 @@
   function beneficiary(p) {
     return `<div class="beneficiary"><strong>For ${esc(p.beneficiary)}</strong></div>`;
   }
-  const PLAN_TARGET = { N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4", N4: "occurrence/A0", N5: "occurrence/U5" };
+  const PLAN_TARGET = { N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4", N4: "occurrence/A0", N5: "occurrence/U5", N6: "occurrence/N6-F0", N7: "occurrence/N7-F0", N8: "occurrence/N8-F0", N9: "occurrence/N9-F0", N10: "occurrence/N10-F0", N11: "occurrence/N11-F0" };
+  const NEEDS_ACTION = ["Cancelled", "Inactive", "Payment retrying", "Payment pending"];
+  // Tells the user which kind of mandate this is.
+  const planLabel = (p) => (p.cycle === 1 ? "Weekly mandate" : p.cycle ? `${p.cycle}-week mandate` : p.cadence);
   const daanItems = (p) => (p.items ? `<p class="offering">${esc(p.items)}</p>` : "");
   function progress(p, animate = false, { heading = true } = {}) {
     // Never reaches 100%: 30% after the 1st seva, 40% after the 2nd, 50% after the 3rd, then slower and slower.
@@ -110,7 +113,7 @@
     const pct = n <= 0 ? 0 : n === 1 ? 30 : n === 2 ? 40 : n === 3 ? 50 : 95 - 45 * Math.pow(0.8, n - 3);
     const r = Math.round(pct),
       w = pct.toFixed(1),
-      alertPlan = animate && ["Cancelled", "Inactive", "Payment retrying"].includes(p.status),
+      alertPlan = animate && NEEDS_ACTION.includes(p.status),
       tone = alertPlan ? "red" : pct < 35 ? "g1" : pct < 45 ? "g2" : pct < 55 ? "g3" : "g4",
       aria = `role="progressbar" aria-label="Daan Seva progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r}"`;
     return `<div class="progress-wrap${animate ? " run" : ""}${alertPlan ? " attention" : ""} tone-${tone} style-striped">${heading ? `<div class="progress-heading"><strong>Your Daan Seva progress</strong></div>` : ""}<div class="bar-row"><div class="progress-track striped" ${aria}><div class="progress-fill" style="--w:${w}%"></div></div><span class="bar-pct"><span data-count="${r}">${r}%</span></span></div></div>`;
@@ -131,9 +134,17 @@
     );
   }
   function planCard(p) {
-    const active = p.status === "Active";
-    const nextLabel = p.next ? date(p.next) : "None registered";
-    return `<article class="card ${p.status === "Payment retrying" ? "soft" : ""}" data-plan="${esc(p.id)}"><div class="card-top"><div class="type-row">${badge(p.cadence, "brown")}${badge(p.schedule, "brown")}</div>${p.next ? `<div class="next-date"><span>Next seva</span><strong>${esc(nextLabel)}</strong></div>` : ""}</div>${identity(p)}${beneficiary(p)}<p class="booking-id">Booking Id: ${esc(p.ref)}</p>${progress(p)}${p.status === "Payment retrying" ? notice("Payment retrying", `The 9 November seva was discontinued. We will retry until ${esc(formatted(p.retryEnd))} for the next eligible seva.`, "red", "alert") : ""}${button(active || p.status === "Cancelled" ? "View Details" : p.status === "Payment retrying" ? "View Details" : "Restart Seva", PLAN_TARGET[p.id] && (active || p.status === "Payment retrying" || p.status === "Cancelled") ? PLAN_TARGET[p.id] : active || p.status === "Payment retrying" || p.status === "Cancelled" ? `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
+    const active = p.status === "Active",
+      live = active || ["Payment retrying", "Payment pending", "Cancelled"].includes(p.status),
+      nextLabel = p.next ? date(p.next) : "None registered",
+      n = p.cycle > 1 ? p.cycle : 0,
+      alert =
+        p.status === "Payment retrying"
+          ? notice("Payment retrying", n ? `We could not collect payment for your next ${n} weeks. We will retry until ${esc(formatted(p.retryEnd))}.` : `The 9 November seva was discontinued. We will retry until ${esc(formatted(p.retryEnd))} for the next eligible seva.`, "red", "alert")
+          : p.status === "Payment pending"
+            ? notice(`Next ${n} weeks not paid yet`, `Your last ${n} weeks are complete. Pay to continue.`, "red", "alert")
+            : "";
+    return `<article class="card ${["Payment retrying", "Payment pending"].includes(p.status) ? "soft" : ""}" data-plan="${esc(p.id)}"><div class="card-top"><div class="type-row">${badge(planLabel(p), "brown")}${badge(p.schedule, "brown")}${p.status === "Cancelled" ? badge("AutoPay cancelled", "red", "alert") : ""}</div>${p.next ? `<div class="next-date"><span>Next seva</span><strong>${esc(nextLabel)}</strong></div>` : ""}</div>${identity(p)}${beneficiary(p)}<p class="booking-id">Booking Id: ${esc(p.ref)}</p>${progress(p)}${alert}${button(live ? "View Details" : "Restart Seva", live ? PLAN_TARGET[p.id] || `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
   }
   function evidenceSummary(o) {
     return `<div class="asset-status"><div>Certificate<strong class="${o.certificate === "Ready" ? "ready" : ""}">${icon(o.certificate === "Ready" ? "check" : "clock")}${esc(o.certificate)}</strong></div><div>Seva videos<strong class="${o.videos ? "ready" : ""}">${icon(o.videos ? "check" : "clock")}${o.videos ? `${o.videos} ${o.videos === 1 ? "video" : "videos"} ready` : "Preparing"}</strong></div></div>`;
@@ -171,9 +182,13 @@
     items.push(o);
     items.sort((a, b) => a.date.localeCompare(b.date));
     const pl = window.JBDesign.getPlan(o.parent),
-      alertRail = ["Cancelled", "Inactive", "Payment retrying"].includes(pl.status),
-      endPill = pl.status === "Cancelled" ? `<span class="date-pill end alert"><span>AutoPay</span><small>${icon("close")}Cancelled</small></span>` : "";
-    return `<h2 class="rail-heading">Your progress</h2><nav class="date-rail" aria-label="Seva dates">${items.map((i) => `<a href="#occurrence/${esc(i.id)}" class="date-pill ${i.status === "Performed" ? "done" : i.status === "Discontinued" ? "failed" : ""}${alertRail && ["Discontinued", "Awaiting payment"].includes(i.status) ? " alert" : ""}" ${i.date === o.date ? 'aria-current="date"' : ""} aria-label="${esc(date(i.date))}, ${esc(i.status)}${i.date === o.date ? ", selected" : ""}">${esc(shortDate(i.date))}<small>${icon(i.status === "Performed" ? "check" : i.status === "Discontinued" ? "close" : "calendar")}${i.status === "Performed" ? "Performed" : esc(i.status)}</small></a>`).join("")}${endPill}</nav><p class="rail-history"><a href="#history/${esc(o.parent)}">View seva history</a></p>`;
+      retrying = pl.status === "Payment retrying",
+      // The next date of a cancelled seva: red dotted, not opened.
+      endPill = pl.status === "Cancelled" && pl.cancelNext ? `<span class="date-pill end alert">${esc(shortDate(pl.cancelNext))}<small>${icon("close")}Cancelled</small></span>` : "",
+      cls = (i) => (i.status === "Performed" ? "done" : i.status === "Discontinued" ? "missed" : i.status === "Payment pending" ? "alert" : ""),
+      label = (i) => (i.status === "Discontinued" ? "Missed" : i.status === "Awaiting payment" && retrying ? "Retrying" : i.status),
+      ico = (i) => (i.status === "Performed" ? "check" : ["Discontinued", "Payment pending"].includes(i.status) ? "close" : i.status === "Awaiting payment" && retrying ? "repeat" : "calendar");
+    return `<h2 class="rail-heading">Your progress</h2><nav class="date-rail" aria-label="Seva dates">${items.map((i) => `<a href="#occurrence/${esc(i.id)}" class="date-pill ${cls(i)}" ${i.date === o.date ? 'aria-current="date"' : ""} aria-label="${esc(date(i.date))}, ${esc(label(i))}${i.date === o.date ? ", selected" : ""}">${esc(shortDate(i.date))}<small>${icon(ico(i))}${esc(label(i))}</small></a>`).join("")}${endPill}</nav><p class="rail-history"><a href="#history/${esc(o.parent)}">View seva history</a></p>`;
   }
   function certificateSvg(o, standalone = false) {
     const land = o.orient === "landscape";
@@ -235,7 +250,7 @@
     if (o.status === "Discontinued")
       return `<ol class="timeline"><li class="failed"><span class="timeline-dot">${icon("close")}</span><div><strong>Seva discontinued</strong><p>Payment was unsuccessful for the seva on ${esc(date(o.date))}. This seva was not performed.</p></div></li></ol>`;
     const done = o.status === "Performed";
-    return `<ol class="timeline"><li class="${done ? "done" : o.status === "Scheduled" ? "current" : ""}"><span class="timeline-dot">${icon(done ? "check" : "calendar")}</span><div><strong>${o.status === "Registered" ? "Schedule confirmation pending" : o.status === "Awaiting payment" ? "Awaiting payment" : "Seva scheduled"}</strong><p>${esc(date(o.date))}</p></div></li><li class="${done ? "done" : ""}"><span class="timeline-dot">${icon(done ? "check" : "temple")}</span><div><strong>${done ? "Seva performed" : "Seva to be performed"}</strong><p>${done ? esc(date(o.date)) + " · Completed at " + esc(o.completedAt || "10:30 AM") : "Planned for " + esc(date(o.date)) + ". Updates will appear here after the seva."}</p></div></li></ol>`;
+    return `<ol class="timeline"><li class="${done ? "done" : o.status === "Scheduled" ? "current" : ""}"><span class="timeline-dot">${icon(done ? "check" : "calendar")}</span><div><strong>${o.status === "Registered" ? "Schedule confirmation pending" : ["Awaiting payment", "Payment pending"].includes(o.status) ? o.status : "Seva scheduled"}</strong><p>${esc(date(o.date))}</p></div></li><li class="${done ? "done" : ""}"><span class="timeline-dot">${icon(done ? "check" : "temple")}</span><div><strong>${done ? "Seva performed" : "Seva to be performed"}</strong><p>${done ? esc(date(o.date)) + " · Completed at " + esc(o.completedAt || "10:30 AM") : "Planned for " + esc(date(o.date)) + ". Updates will appear here after the seva."}</p></div></li></ol>`;
   }
   function instructions(o) {
     return `<details class="details-block"><summary>${icon("info")}Seva instructions${icon("down", "chevron")}</summary><div class="details-content">Instructions will appear here once confirmed by the temple.</div></details>`;
@@ -275,6 +290,9 @@
     beneficiary,
     daanItems,
     progress,
+    PLAN_TARGET,
+    NEEDS_ACTION,
+    planLabel,
     paymentBadge,
     planCard,
     evidenceSummary,
