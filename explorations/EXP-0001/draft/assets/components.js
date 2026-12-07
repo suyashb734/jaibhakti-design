@@ -102,19 +102,19 @@
   function beneficiary(p) {
     return `<div class="beneficiary"><strong>For ${esc(p.beneficiary)}</strong></div>`;
   }
-  const PLAN_TARGET = { N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4", N4: "occurrence/N4-X", N5: "occurrence/U5", N6: "occurrence/N6-F0", N7: "occurrence/N7-F0", N8: "occurrence/N8-F0", N9: "occurrence/N9-F0", N12: "occurrence/N12-F0", N13: "occurrence/N13-F0" };
+  const PLAN_TARGET = { N1: "occurrence/U3", N2: "occurrence/U1", N3: "occurrence/U4", N4: "occurrence/N4-X", N5: "occurrence/U5", N6: "occurrence/N6-F0", N7: "occurrence/N7-F0", N8: "occurrence/N8-F0", N9: "occurrence/N9-F0", N12: "occurrence/N12-F0", N14: "occurrence/N14-F0", N13: "occurrence/N13-F0" };
   const NEEDS_ACTION = ["Cancelled", "Inactive", "Payment retrying", "Payment pending"];
   // Tag on cards and pages: always the plain cadence ("Weekly" / "Monthly"). 4-week / 8-week is explained only inside the green box.
   const planLabel = (p) => p.cadence;
   const daanItems = (p) => (p.items ? `<p class="offering">${esc(p.items)}</p>` : "");
-  function progress(p, animate = false, { heading = true } = {}) {
+  function progress(p, animate = false, { heading = true, red = false } = {}) {
     // Never reaches 100%: 30% after the 1st seva, 40% after the 2nd, 50% after the 3rd, then slower and slower.
     const n = p.completed || 0;
     const pct = n <= 0 ? 0 : n === 1 ? 30 : n === 2 ? 40 : n === 3 ? 50 : 95 - 45 * Math.pow(0.8, n - 3);
     const r = Math.round(pct),
       w = pct.toFixed(1),
       alertPlan = animate && NEEDS_ACTION.includes(p.status),
-      tone = alertPlan ? "red" : pct < 35 ? "g1" : pct < 45 ? "g2" : pct < 55 ? "g3" : "g4",
+      tone = alertPlan || red ? "red" : pct < 35 ? "g1" : pct < 45 ? "g2" : pct < 55 ? "g3" : "g4",
       aria = `role="progressbar" aria-label="Daan Seva progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r}"`;
     return `<div class="progress-wrap${animate ? " run" : ""}${alertPlan ? " attention" : ""} tone-${tone} style-striped">${heading ? `<div class="progress-heading"><strong>Your Daan Seva progress</strong></div>` : ""}<div class="bar-row"><div class="progress-track striped" ${aria}><div class="progress-fill" style="--w:${w}%"></div></div><span class="bar-pct"><span data-count="${r}">${r}%</span></span></div></div>`;
   }
@@ -133,6 +133,8 @@
           : "info",
     );
   }
+  // Top-right line on every card: "Next seva: 13 Nov 2026" (no weekday).
+  const nextDate = (label, iso) => `<p class="next-date"><span>${label}:</span> <strong>${esc(date(iso).replace(/^[A-Za-z]{3}, /, ""))}</strong></p>`;
   function planCard(p) {
     const active = p.status === "Active",
       live = active || ["Payment retrying", "Payment pending", "Cancelled"].includes(p.status),
@@ -144,15 +146,15 @@
           : p.status === "Payment pending"
             ? notice("Weekly payment pending", "", "red", "alert")
             : "";
-    return `<article class="card ${["Payment retrying", "Payment pending"].includes(p.status) ? "soft" : ""}" data-plan="${esc(p.id)}"><div class="card-top"><div class="type-row">${badge(planLabel(p), "brown")}${badge(p.schedule, "brown")}${p.status === "Cancelled" ? badge("AutoPay cancelled", "red", "alert") : ""}</div>${p.next ? `<div class="next-date"><span>Next seva</span><strong>${esc(nextLabel)}</strong></div>` : ""}</div>${identity(p)}${beneficiary(p)}<p class="booking-id">Booking Id: ${esc(p.ref)}</p>${progress(p)}${alert}${button(live ? "View Details" : "Restart Seva", live ? PLAN_TARGET[p.id] || `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
+    return `<article class="card" data-plan="${esc(p.id)}"><div class="card-top"><div class="type-row">${badge(p.schedule, "brown")}${p.status === "Cancelled" ? badge("AutoPay cancelled", "red", "alert") : ""}</div>${p.next ? nextDate("Next seva", p.next) : ""}</div>${identity(p)}${beneficiary(p)}<p class="booking-id">Booking Id: ${esc(p.ref)}</p>${progress(p, false, { red: NEEDS_ACTION.includes(p.status) })}${alert}${button(live ? "View Details" : "Restart Seva", live ? PLAN_TARGET[p.id] || `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
   }
   function evidenceSummary(o) {
     return `<div class="asset-status"><div>Certificate<strong class="${o.certificate === "Ready" ? "ready" : ""}">${icon(o.certificate === "Ready" ? "check" : "clock")}${esc(o.certificate)}</strong></div><div>Seva videos<strong class="${o.videos ? "ready" : ""}">${icon(o.videos ? "check" : "clock")}${o.videos ? `${o.videos} ${o.videos === 1 ? "video" : "videos"} ready` : "Preparing"}</strong></div></div>`;
   }
   function occurrenceCard(o) {
     const done = o.status === "Performed";
-    const cadence = ((window.JBDesign.getPlan && o.parent && window.JBDesign.getPlan(o.parent)) || {}).cadence || "Weekly";
-    return `<article class="card" data-occurrence="${esc(o.id)}"><div class="card-top">${o.parent ? badge(cadence, "brown") : badge("One time", "brown")}<div class="next-date"><span>${done ? "Performed" : "Next seva"}</span><strong>${esc(date(o.date))}</strong></div></div>${identity(o)}${beneficiary(o)}${done ? `${evidenceSummary(o)}${!o.videos && o.certificate === "Preparing" ? `<p class="micro muted spaced">Your certificate and videos will be available within 48 hours of completion.</p>` : ""}${button("View Seva Details", `occurrence/${o.id}`, "", "arrow")}` : button("Track Seva Details", `occurrence/${o.id}`, "", "arrow")}</article>`;
+    const schedule = ((window.JBDesign.getPlan && o.parent && window.JBDesign.getPlan(o.parent)) || {}).schedule || "Weekly";
+    return `<article class="card" data-occurrence="${esc(o.id)}"><div class="card-top"><div class="type-row">${o.parent ? badge(schedule, "brown") : badge("One time", "brown")}</div>${nextDate(done ? "Performed" : "Next seva", o.date)}</div>${identity(o)}${beneficiary(o)}${done ? `${evidenceSummary(o)}${!o.videos && o.certificate === "Preparing" ? `<p class="micro muted spaced">Your certificate and videos will be available within 48 hours of completion.</p>` : ""}${button("View Seva Details", `occurrence/${o.id}`, "", "arrow")}` : button("Track Seva Details", `occurrence/${o.id}`, "", "arrow")}</article>`;
   }
   function tabs(selected) {
     return `<nav class="tabs" role="tablist" aria-label="Booking categories">${[

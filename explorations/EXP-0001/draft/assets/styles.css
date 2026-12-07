@@ -2106,3 +2106,25 @@ h1[tabindex="-1"]:focus {
 /* ===== Round 27: Resume Seva button uses the same shade as the Book Seva button (shimmer stays) ===== */
 .resume-row .button.shimmer{background:var(--jb-cta);color:var(--jb-cta-ink);box-shadow:none}
 
+/* ===== Round 28: uniform cards ===== */
+/* top row: "Every Friday" on the left, "Next seva: 13 Nov 2026" on the right, same line */
+.card-top{align-items:center;margin-bottom:12px}
+.card-top .type-row{margin-bottom:0}
+.card-top .next-date{margin:0;flex-direction:row;align-items:baseline;gap:4px;white-space:nowrap}
+.card-top .next-date span{font-size:11px;color:var(--muted)}
+.card-top .next-date strong{font-size:12px;font-weight:600}
+
+/* even spacing: 12px between every block inside a card */
+article.card .identity{margin:0}
+article.card .beneficiary{margin-top:12px;padding-top:12px}
+article.card .beneficiary strong{font-weight:700}
+article.card .booking-id{margin:6px 0 0;font-weight:400}
+article.card .progress-wrap{margin:12px 0 0}
+article.card .progress-heading{margin-bottom:6px}
+article.card .progress-heading strong{font-weight:400}
+article.card .notice{margin:12px 0 0}
+article.card > .button{margin-top:14px}
+
+/* one plain line instead of the green box */
+.paid-line{margin:14px 0;font-size:12px;color:var(--muted)}
+

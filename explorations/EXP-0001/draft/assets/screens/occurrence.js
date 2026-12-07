@@ -37,15 +37,14 @@
   function cycleNote(o) {
     const p = plans[o.parent];
     if (!p || !p.gen || !(p.cycle > 1)) return "";
-    const n = p.cycle;
-    const green = !p.paidFrom ? "" : notice(`${n}-week mandate`, `Your seva dates from <b>${formatted(p.paidFrom)}</b> till <b>${formatted(p.paidTo)}</b> are scheduled.`, "green", "check");
+    if (p.status === "Payment pending") return notice("Weekly payment pending", "Pay to continue your weekly seva. Once paid, your upcoming dates will be shown here.", "red", "alert");
+    if (p.status === "Payment retrying") return notice("Your payment is being retried", `We could not collect your payment. We will retry until <b>${formatted(p.retryEnd)}</b>.`, "red", "alert");
+    // Scheduled: just one plain line, no box.
+    const till = formatted(p.paidTo).replace(/^(\d+ \w+) (\d{4})$/, "$1, $2"),
+      line = `<p class="paid-line">Your Sevas till ${till} are scheduled.${p.oneTime ? " This is a one-time payment, with no AutoPay." : ""}</p>`;
     if (p.autopayCancelled)
-      return green + (o.date !== p.paidTo ? "" : notice("AutoPay cancelled", `AutoPay is cancelled from <b>${formatted(dayAfter(p.paidTo))}</b>. Your scheduled sevas till <b>${formatted(p.paidTo)}</b> will still be performed, and no further payment will be collected.`, "red", "alert"));
-    if (p.status === "Active") return green;
-    const mandate = notice(`${n}-week mandate`, `Your last ${n} weeks are complete.`, "green", "check");
-    if (p.status === "Payment pending")
-      return mandate + notice("Weekly payment pending", "Pay to continue your weekly seva. Once paid, your upcoming dates will be shown here.", "red", "alert");
-    return mandate + notice("Your payment is being retried", `We could not collect your payment. We will retry until <b>${formatted(p.retryEnd)}</b>.`, "red", "alert");
+      return line + (o.date !== p.paidTo ? "" : notice("AutoPay cancelled", `AutoPay is cancelled from <b>${formatted(dayAfter(p.paidTo))}</b>. Your scheduled sevas till <b>${formatted(p.paidTo)}</b> will still be performed, and no further payment will be collected.`, "red", "alert"));
+    return line;
   }
 
   function beneficiarySection(o) {
