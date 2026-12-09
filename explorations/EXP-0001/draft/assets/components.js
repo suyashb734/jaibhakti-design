@@ -111,7 +111,10 @@
   function progress(p, animate = false, { heading = true, red = false } = {}) {
     // Never reaches 100%: 30% after the 1st seva, 40% after the 2nd, 50% after the 3rd, then slower and slower.
     const n = p.completed || 0;
-    const pct = n <= 0 ? 0 : n === 1 ? 30 : n === 2 ? 40 : n === 3 ? 50 : 95 - 45 * Math.pow(0.8, n - 3);
+    // One-time bookings have a fixed end, so the bar fills evenly to 100% (1 week: 100%, 4 weeks: 25% each, 8 weeks: 12.5% each).
+    const pct = p.oneTime
+      ? Math.min(100, (n / (p.cycle || 1)) * 100)
+      : n <= 0 ? 0 : n === 1 ? 30 : n === 2 ? 40 : n === 3 ? 50 : 95 - 45 * Math.pow(0.8, n - 3);
     const r = Math.round(pct),
       w = pct.toFixed(1),
       alertPlan = animate && NEEDS_ACTION.includes(p.status),
@@ -147,15 +150,18 @@
           : p.status === "Payment pending"
             ? notice("Weekly payment pending", "", "red", "alert")
             : "";
-    return `<article class="card" data-plan="${esc(p.id)}"><div class="card-top"><div class="type-row">${badge(p.schedule, "brown")}${p.status === "Cancelled" ? badge("AutoPay cancelled", "red", "alert") : ""}</div>${p.next ? nextDate("Next seva", p.next) : ""}</div>${identity(p)}${beneficiary(p)}<p class="booking-id">Booking Id: ${esc(p.ref)}</p>${progress(p, false, { red: NEEDS_ACTION.includes(p.status) })}${alert}${button(live ? "View Details" : "Restart Seva", live ? PLAN_TARGET[p.id] || `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
+    return `<article class="card" data-plan="${esc(p.id)}"><div class="card-top"><div class="type-row">${badge(p.oneTime ? weeksTag(p.cycle) : p.schedule, "brown")}${p.status === "Cancelled" ? badge("AutoPay cancelled", "red", "alert") : ""}</div>${p.next ? nextDate("Next seva", p.next) : ""}</div>${identity(p)}${beneficiary(p)}<p class="booking-id">Booking Id: ${esc(p.ref)}</p>${progress(p, false, { red: NEEDS_ACTION.includes(p.status) })}${alert}${button(live ? "View Details" : "Restart Seva", live ? PLAN_TARGET[p.id] || `plan/${p.id}` : "details", "", active || p.status === "Cancelled" ? "arrow" : "")}</article>`;
   }
+  // Tag for one-time bookings: the length of the booking ("1 week", "4 weeks", "8 weeks").
+  const weeksTag = (weeks) => `${weeks} ${weeks === 1 ? "week" : "weeks"}`;
   function evidenceSummary(o) {
     return `<div class="asset-status"><div>Certificate<strong class="${o.certificate === "Ready" ? "ready" : ""}">${icon(o.certificate === "Ready" ? "check" : "clock")}${esc(o.certificate)}</strong></div><div>Seva videos<strong class="${o.videos ? "ready" : ""}">${icon(o.videos ? "check" : "clock")}${o.videos ? `${o.videos} ${o.videos === 1 ? "video" : "videos"} ready` : "Preparing"}</strong></div></div>`;
   }
   function occurrenceCard(o) {
     const done = o.status === "Performed";
-    const schedule = ((window.JBDesign.getPlan && o.parent && window.JBDesign.getPlan(o.parent)) || {}).schedule || "Weekly";
-    return `<article class="card" data-occurrence="${esc(o.id)}"><div class="card-top"><div class="type-row">${o.parent ? badge(schedule, "brown") : badge("One time", "brown")}</div>${nextDate(done ? "Performed" : "Next seva", o.date)}</div>${identity(o)}${beneficiary(o)}${done ? `${evidenceSummary(o)}${!o.videos && o.certificate === "Preparing" ? `<p class="micro muted spaced">Your certificate and videos will be available within 48 hours of completion.</p>` : ""}${button("View Seva Details", `occurrence/${o.id}`, "", "arrow")}` : button("Track Seva Details", `occurrence/${o.id}`, "", "arrow")}</article>`;
+    const plan = (window.JBDesign.getPlan && o.parent && window.JBDesign.getPlan(o.parent)) || {};
+    const schedule = plan.oneTime ? weeksTag(plan.cycle) : plan.schedule || "Weekly";
+    return `<article class="card" data-occurrence="${esc(o.id)}"><div class="card-top"><div class="type-row">${o.parent ? badge(schedule, "brown") : badge(weeksTag(1), "brown")}</div>${nextDate(done ? "Performed" : "Next seva", o.date)}</div>${identity(o)}${beneficiary(o)}${!o.parent && !done ? progress({ oneTime: true, cycle: 1, completed: 0 }) : ""}${done ? `${evidenceSummary(o)}${!o.videos && o.certificate === "Preparing" ? `<p class="micro muted spaced">Your certificate and videos will be available within 48 hours of completion.</p>` : ""}${button("View Seva Details", `occurrence/${o.id}`, "", "arrow")}` : button("Track Seva Details", `occurrence/${o.id}`, "", "arrow")}</article>`;
   }
   function tabs(selected) {
     return `<nav class="tabs" role="tablist" aria-label="Booking categories">${[
@@ -300,6 +306,7 @@
     daanItems,
     progress,
     PLAN_TARGET,
+    weeksTag,
     NEEDS_ACTION,
     planLabel,
     paymentBadge,
